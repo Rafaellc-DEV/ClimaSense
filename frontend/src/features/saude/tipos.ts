@@ -28,6 +28,10 @@ export interface ResumoAgravo {
   utilizavel?: boolean;
   /** Semana mais recente que tem dado (pode ser mais velha que `ultima_semana`). */
   ultima_semana_com_dado?: SemanaRef | string | null;
+  /** Há semana com dado, mas ela passou do limite da fonte: mostrar com o selo "Desatualizado" (RF-19). */
+  desatualizado?: boolean;
+  /** "Desatualizado: ..." ou "Dados insuficientes: ...", vindo do backend. */
+  motivo?: string | null;
 }
 
 export interface JanelaLeptospirose {

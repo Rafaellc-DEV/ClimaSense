@@ -25,6 +25,8 @@ type Execucao = Esquemas["Execucao"];
 
 /** Fontes que não têm conector do ETL para disparar daqui (a carga territorial roda pelo módulo próprio). */
 const SEM_CONECTOR_MANUAL = new Set(["territorio-oficial"]);
+/** Casos por semana: o botão sempre tenta, porque a semana publicada pode estar velha com a coleta em dia. */
+export const SAUDE_SEMANAL = new Set(["infodengue", "sinan-leptospirose"]);
 
 /** O que cada fonte planejada vai trazer quando o conector existir (resumo de docs/dicionario-dados). */
 export const PLANOS: Record<string, string> = {
@@ -65,11 +67,14 @@ function useBuscarRecentes(ativas: Fonte[], aoVerificar: () => Promise<unknown>)
         return;
       }
       setBuscando(true);
-      // rápido: só o que não está em dia e as fontes que vencem em poucas horas (chuva, rios, alertas, previsão)
+      // rápido: só o que não está em dia, as fontes que vencem em poucas horas (chuva, rios, alertas, previsão) e
+      // as semanais de saúde, cuja coleta pode estar em dia com a semana já velha (a fonte publica com atraso)
       const alvos = ativas.filter(
         (x) =>
           !SEM_CONECTOR_MANUAL.has(x.id) &&
-          (x.status !== "atualizada" || (x.limite_desatualizacao_h ?? Infinity) <= 6),
+          (x.status !== "atualizada" ||
+            (x.limite_desatualizacao_h ?? Infinity) <= 6 ||
+            SAUDE_SEMANAL.has(x.id)),
       );
       aviso({
         titulo: "Buscando os dados mais recentes.",

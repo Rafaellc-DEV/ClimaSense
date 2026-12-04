@@ -57,17 +57,23 @@ class ResumoAgravo(BaseModel):
     nome: str
     fonte_id: str
     utilizavel: bool = Field(
-        description="true = a semana mais recente com dado não é mais velha que o limite de frescor da fonte. "
-        "false = série parada ou sem dado: nenhuma contagem é devolvida (vêm nulas) e `motivo` explica"
+        description="true = a semana mais recente com dado não é mais velha que o limite de frescor da fonte"
+    )
+    desatualizado: bool = Field(
+        default=False,
+        description="true = há semana com dado, mas ela passou do limite de frescor: as contagens vêm assim mesmo, "
+        "para a tela mostrar com o selo 'Desatualizado' (RF-19, ADR 0019 revisado)",
     )
     ultima_semana_com_dado: SemanaRef | None = Field(
-        description="Semana mais recente com casos publicados (mesmo quando não utilizável); null sem nenhum dado"
+        description="Semana mais recente com casos publicados; null sem nenhum dado"
     )
     motivo: str | None = Field(
-        default=None, description="'Dados insuficientes: ...' quando não utilizável; null quando utilizável"
+        default=None,
+        description="'Desatualizado: ...' quando a semana passou do limite; 'Dados insuficientes: ...' sem nenhum "
+        "dado; null quando a semana está em dia",
     )
     ultima_semana: SemanaRef | None = Field(
-        description="Semana a que se referem as contagens; null quando não utilizável (RN-01)"
+        description="Semana a que se referem as contagens; null só quando a fonte não tem nenhuma semana (RN-01)"
     )
     casos: int | None = Field(description="Casos notificados na última semana da série")
     casos_estimados: float | None = Field(description="Nowcasting do InfoDengue; null na leptospirose")

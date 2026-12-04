@@ -97,11 +97,13 @@ def test_saude_semanal_bairros_e_onde_ja_aconteceu(ambiente):  # noqa: F811
     assert dengue["variacao_4s_pct"] == round((874 - 1014) / 1014 * 100, 1)
     assert agravos["chikungunya"]["ultima_semana"] is None  # sem série: ausente, não zero
     lepto = agravos["leptospirose"]
-    # a última semana com dado (04/10) terminou há 26 dias: mais velha que o limite de 15 dias da fonte
-    assert lepto["utilizavel"] is False and lepto["ultima_semana"] is None
+    # a última semana com dado (04/10) terminou há 26 dias: mais velha que o limite de 15 dias da fonte.
+    # O número continua vindo, marcado como desatualizado, com a semana a que se refere (RF-19, ADR 0019)
+    assert lepto["utilizavel"] is False and lepto["desatualizado"] is True
+    assert lepto["ultima_semana"]["inicio"] == "2026-10-04"
     assert lepto["ultima_semana_com_dado"]["inicio"] == "2026-10-04"
-    assert lepto["casos"] is None and lepto["nivel_alerta"] is None
-    assert "Dados insuficientes" in lepto["motivo"]
+    assert lepto["casos"] is not None
+    assert lepto["motivo"].startswith("Desatualizado")
     assert dengue["utilizavel"] is True and dengue["ultima_semana_com_dado"]["inicio"] == "2026-10-25"
     assert corpo["dados"]["janela_leptospirose"] is None  # nenhum gatilho registrado
     assert {f["id"] for f in corpo["meta"]["fontes"]} >= {"infodengue", "sinan-leptospirose"}

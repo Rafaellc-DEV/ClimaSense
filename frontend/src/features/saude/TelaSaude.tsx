@@ -5,10 +5,10 @@ import { CircleCheck, Droplets } from "lucide-react";
 import { token, temaClimaSense, useTemaAtual } from "@/charts/tema";
 import { CabecalhoTela } from "@/design-system/componentes/CabecalhoTela";
 import { CarregandoLista } from "@/design-system/componentes/Esqueleto";
-import { fontesDado, LegendaFonte } from "@/design-system/componentes/EstadoDados";
+import { fontesDado, LegendaFonte, SeloDesatualizado } from "@/design-system/componentes/EstadoDados";
 import { ValorSuprimido } from "@/design-system/componentes/ValorSuprimido";
 import { EstadoConsulta } from "@/features/evento/Evento";
-import { diaMes, nomeCurto, quandoAs } from "@/features/evento/textos";
+import { diaMes, nomeCurto } from "@/features/evento/textos";
 import { consulta, ErroApi } from "@/lib/api";
 import { INTERVALO, useConsultaViva, ultimaAtualizacao } from "@/lib/consultas";
 import { diaNoRecife, formatarNumero, somarDias } from "@/lib/formatos";
@@ -19,10 +19,11 @@ import estilos from "./Saude.module.css";
 export const NOTA_TECNICA =
   "https://www.gov.br/saude/pt-br/centrais-de-conteudo/publicacoes/notas-tecnicas/2022/nota-tecnica-138-2022-estrategias-para-enfrentamento-da-leptospirose-durante-inundacoes.pdf";
 
-/** Os agravos que a equipe acompanha. Zika ainda não tem fonte no sistema. */
-const ARBOVIROSES = [
+/** Os agravos que a equipe acompanha por semana. Zika ainda não tem fonte no sistema. */
+const AGRAVOS_TELA = [
   { id: "dengue", nome: "Dengue" },
   { id: "chikungunya", nome: "Chikungunya" },
+  { id: "leptospirose", nome: "Leptospirose" },
   { id: "zika", nome: "Zika" },
 ] as const;
 
@@ -56,6 +57,20 @@ export function utilizavel(item: ResumoAgravo | undefined, agora = new Date()): 
   return inicio !== null && diasEntre(inicio, agora) <= LIMITE_DIAS;
 }
 
+/** Tem alguma semana com dado (número ou contagem omitida)? Sem isso, é "Dados insuficientes" (RN-01). */
+export function temDado(item: ResumoAgravo | undefined): boolean {
+  if (!item) return false;
+  if (item.casos === null && !item.suprimido) return false;
+  return inicioDaSemana(item) !== null;
+}
+
+/** A semana com dado passou do limite da fonte? Vale o campo do backend; sem ele, a regra dos 14 dias. */
+export function desatualizado(item: ResumoAgravo | undefined, agora = new Date()): boolean {
+  if (!temDado(item)) return false;
+  if (typeof item!.desatualizado === "boolean") return item!.desatualizado;
+  return !utilizavel(item, agora);
+}
+
 /**
  * Subindo, estável ou caindo: a média das 3 últimas semanas contra a das 3 anteriores. Usa a estimativa corrigida pelo
  * atraso de notificação quando existe (o número notificado das últimas semanas ainda vai subir). Sem percentual (RN-06).
@@ -78,9 +93,11 @@ export const FRASE_LEPTO =
   "Busque casos com febre e contato com água de enchente nos últimos 30 dias e notifique os suspeitos.";
 
 /**
- * Saúde depois da chuva (RF-16): só o que ajuda a decidir. Dengue, chikungunya e zika com a semana mais recente,
- * tendência em palavras e as últimas 8 semanas. O que está velho ou sem fonte fica recolhido num item só.
- * Prevenção, não diagnóstico. Sem probabilidade (RN-06); contagem pequena fica omitida (RNF-03).
+ * Saúde depois da chuva (RF-12, RF-39): dengue, chikungunya e leptospirose por semana, com a semana mais recente,
+ * tendência em palavras e as últimas 8 semanas. A semana que passou do limite da fonte continua na tela com o selo
+ * "Desatualizado" e a data a que se refere (RF-19, ADR 0019 revisado): a equipe sempre vê o último dado publicado.
+ * Só o que não tem fonte nenhuma vira "Dados insuficientes" (RN-01). Prevenção, não diagnóstico. Sem probabilidade
+ * (RN-06); contagem pequena fica omitida (RNF-03).
  */
 export function TelaSaude() {
   const resumo = useConsultaViva<unknown>("/saude/resumo", INTERVALO.saude);
@@ -90,22 +107,9 @@ export function TelaSaude() {
   const janela = r?.janela_leptospirose;
   const agora = new Date();
 
-  const linhas = ARBOVIROSES.map((a) => ({ ...a, item: r?.agravos.find((x) => x.agravo === a.id) }));
-  const uteis = linhas.filter((l) => utilizavel(l.item, agora));
-  const velhos = r
-    ? [
-        ...linhas.filter((l) => !utilizavel(l.item, agora)),
-        ...(r.agravos.some((x) => x.agravo === "leptospirose" && utilizavel(x, agora))
-          ? []
-          : [
-              {
-                id: "leptospirose",
-                nome: "Leptospirose",
-                item: r.agravos.find((x) => x.agravo === "leptospirose"),
-              },
-            ]),
-      ]
-    : [];
+  const linhas = AGRAVOS_TELA.map((a) => ({ ...a, item: r?.agravos.find((x) => x.agravo === a.id) }));
+  const comDado = linhas.filter((l) => temDado(l.item));
+  const semDado = r ? linhas.filter((l) => !temDado(l.item)) : [];
 
   return (
     <>
@@ -119,9 +123,9 @@ export function TelaSaude() {
         )}
         {r && !indisponivel && (
           <>
-            {uteis.length > 0 ? (
+            {comDado.length > 0 ? (
               <div className={estilos.kpis}>
-                {uteis.map((l) => (
+                {comDado.map((l) => (
                   <CartaoArbovirose
                     key={l.id}
                     agravo={l.id as Agravo}
@@ -129,15 +133,18 @@ export function TelaSaude() {
                     item={l.item!}
                     fontes={fontes}
                     minimo={supressaoMinima(resumo.data)}
+                    velho={desatualizado(l.item, agora)}
+                    agora={agora}
                   />
                 ))}
               </div>
             ) : (
               <p className={estilos.vazio}>
-                <b>Dados insuficientes:</b> nenhuma arbovirose tem dado recente. Veja abaixo o que falta.
+                <b>Dados insuficientes:</b> nenhuma fonte de casos por semana tem dado. Veja abaixo o que
+                falta.
               </p>
             )}
-            {velhos.length > 0 && <Desatualizados itens={velhos} fontes={fontes} agora={agora} />}
+            {semDado.length > 0 && <SemDado itens={semDado} />}
           </>
         )}
       </div>
@@ -180,24 +187,31 @@ function CartaoArbovirose({
   item,
   fontes,
   minimo,
+  velho = false,
+  agora = new Date(),
 }: {
   agravo: Agravo;
   nome: string;
   item: ResumoAgravo;
   fontes: FonteMeta[];
   minimo: number;
+  velho?: boolean;
+  agora?: Date;
 }) {
-  const desde = somarDias(diaNoRecife(), -7 * (SEMANAS_NO_GRAFICO + 1));
+  const inicio = inicioDaSemana(item);
+  // a série termina na última semana publicada: com a fonte atrasada, o gráfico não fica vazio
+  const desde = somarDias(inicio ?? diaNoRecife(), -7 * (SEMANAS_NO_GRAFICO + (inicio ? 0 : 1)));
   const serie = useConsultaViva<unknown>(`/saude/semanal${consulta({ agravo, desde })}`, INTERVALO.saude);
   const s = dadosDe<SerieSemanal>(serie.data);
   const ultimas = useMemo(() => (s?.itens ?? []).slice(-SEMANAS_NO_GRAFICO), [s]);
   const tendencia = tendenciaDe(s);
-  const inicio = inicioDaSemana(item);
   const dele = fontes.filter((f) => f.id === item.fonte_id);
   const casos = item.casos;
   return (
-    <section className={estilos.cartao} aria-label={nome}>
-      <h2 className={estilos.cartaoRotulo}>{nome}</h2>
+    <section className={estilos.cartao} aria-label={nome} data-desatualizado={velho || undefined}>
+      <h2 className={estilos.cartaoRotulo}>
+        {nome} {velho && <SeloDesatualizado />}
+      </h2>
       <p className={estilos.numero}>
         {casos === null ? (
           <span className="numeros">
@@ -220,6 +234,12 @@ function CartaoArbovirose({
           "Tendência indisponível."
         )}
       </p>
+      {velho && inicio && (
+        <p className={estilos.fonteLinha}>
+          Último dado publicado pela fonte: semana de {diaMes(inicio)} (há {diasEntre(inicio, agora)} dias). A
+          fonte ainda não publicou semanas mais recentes.
+        </p>
+      )}
       {item.incompleta && (
         <p className={estilos.fonteLinha}>
           Semana incompleta: o número ainda vai subir. Pontilhado: estimativa corrigida.
@@ -321,44 +341,15 @@ function MiniGrafico({ nome, itens }: { nome: string; itens: SerieSemanal["itens
   );
 }
 
-/* ------------------------------------------------------------------ o que está velho ou sem fonte */
-function Desatualizados({
-  itens,
-  fontes,
-  agora,
-}: {
-  itens: { id: string; nome: string; item: ResumoAgravo | undefined }[];
-  fontes: FonteMeta[];
-  agora: Date;
-}) {
+/* ------------------------------------------------------------------ o que não tem fonte nenhuma */
+function SemDado({ itens }: { itens: { id: string; nome: string; item: ResumoAgravo | undefined }[] }) {
   return (
-    <details className={estilos.velhos}>
-      <summary>Dados que não estão atualizados ({itens.length})</summary>
-      <ul>
-        {itens.map(({ id, nome, item }) => {
-          const inicio = inicioDaSemana(item);
-          const fonte = item ? fontes.find((f) => f.id === item.fonte_id) : undefined;
-          return (
-            <li key={id}>
-              <b>{nome}:</b>{" "}
-              {item && inicio ? (
-                <>
-                  último dado da semana de {diaMes(inicio)} (há {diasEntre(inicio, agora)} dias).
-                  {fonte && (
-                    <>
-                      {" "}
-                      Fonte: {fonte.nome}
-                      {fonte.atualizado_em ? `, carregada ${quandoAs(fonte.atualizado_em)}` : ""}.
-                    </>
-                  )}
-                </>
-              ) : (
-                <>Dados insuficientes: falta a fonte de casos de {nome.toLowerCase()}.</>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </details>
+    <ul className={estilos.velhos} aria-label="Agravos sem dado">
+      {itens.map(({ id, nome }) => (
+        <li key={id}>
+          <b>{nome}:</b> Dados insuficientes: falta a fonte de casos de {nome.toLowerCase()} por semana.
+        </li>
+      ))}
+    </ul>
   );
 }

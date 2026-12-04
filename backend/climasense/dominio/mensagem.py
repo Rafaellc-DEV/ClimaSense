@@ -131,14 +131,13 @@ def texto_boletim(
         linhas += ["", "*Saúde (casos na última semana com dado)*"]
         for a in saude:
             semana = a.get("ultima_semana")
-            if (
-                a.get("utilizavel") is False
-            ):  # série parada ou sem dado: nunca a contagem antiga como se fosse atual
+            if semana is None:  # a fonte não tem nenhuma semana com dado
                 linhas.append(f"- {a['nome']}: dados insuficientes")
                 continue
+            # série parada: a contagem vai com a semana e o aviso, nunca como se fosse atual
+            velho = ", desatualizado" if a.get("desatualizado") else ""
             linhas.append(
-                f"- {a['nome']}: {_contagem(a.get('casos'))} caso(s)"
-                + (f" (SE {semana['semana']}/{semana['ano']})" if semana else "")
+                f"- {a['nome']}: {_contagem(a.get('casos'))} caso(s) (SE {semana['semana']}/{semana['ano']}{velho})"
             )
     linhas += ["", ASSINATURA]
     return limitar("\n".join(linhas))

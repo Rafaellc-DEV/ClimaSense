@@ -71,7 +71,7 @@ def test_texto_do_boletim():
     assert "Maré máxima: 1,20 m às 04/11 17:30" in t
     assert "Estágio oficial do COP (cidade): sem registro" in t
     assert "Ações em andamento: 3" in t and "Ações concluídas no período: 0" in t
-    assert "- Dengue: sem dado caso(s)" in t
+    assert "- Dengue: dados insuficientes" in t  # sem semana com dado: nunca zero (RN-01)
 
 
 # ---------------------------------------------------------------- F4 ações

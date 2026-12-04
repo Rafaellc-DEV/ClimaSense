@@ -122,12 +122,13 @@ def _recentes_todos(db: Session) -> dict[str, list[dict]]:
 
 
 def resumo_agravos(db: Session, agora: datetime) -> list[dict]:
-    """Um item por agravo com a SEMANA MAIS RECENTE COM DADO (casos não nulos).
+    """Um item por agravo com a SEMANA MAIS RECENTE COM DADO (casos não nulos), sempre que a fonte tiver alguma.
 
-    `utilizavel` = essa semana não é mais velha que o limite de frescor da fonte (`semana_utilizavel`). Quando
-    não é (ou não há dado), a contagem NÃO é devolvida como se fosse atual: casos, estimados, confirmados, rt,
-    variação, nível e `ultima_semana` saem nulos, `ultima_semana_com_dado` diz até quando a série vai e `motivo`
-    explica (RN-01: ausência não é zero e série parada não é número atual)."""
+    `utilizavel` = essa semana não é mais velha que o limite de frescor da fonte (`semana_utilizavel`).
+    `desatualizado` = há semana com dado, mas ela passou do limite: a contagem continua sendo devolvida, com a
+    semana e o `motivo`, para a tela mostrar com o selo "Desatualizado" (RF-19, ADR 0019 revisado). A equipe vê o
+    último dado publicado e até quando ele vai, em vez de uma tela vazia. Sem nenhuma semana com dado, tudo sai
+    nulo e `motivo` diz "Dados insuficientes" (RN-01: ausência não é zero)."""
     todos = _recentes_todos(db)
     saida = []
     for agravo, (nome, fonte_id) in AGRAVOS.items():
@@ -137,16 +138,18 @@ def resumo_agravos(db: Session, agora: datetime) -> list[dict]:
             {"ano": ultima["ano"], "semana": ultima["semana"], "inicio": ultima["inicio"]} if ultima else None
         )
         utilizavel = semana_utilizavel(fonte_id, ultima["inicio"] if ultima else None, agora)
-        mostra = ultima if utilizavel else None
+        desatualizado = ultima is not None and not utilizavel
+        mostra = ultima
         motivo = None
-        if not utilizavel:
+        if ultima is None:
+            motivo = f"Dados insuficientes: a fonte {fonte_id} não tem nenhuma semana com dado."
+        elif desatualizado:
             limite = frescor.limite_frescor_h(fonte_id)
+            fim = (ultima["inicio"] + timedelta(days=6)).strftime("%d/%m/%Y")
             motivo = (
-                f"Dados insuficientes: a fonte {fonte_id} não tem nenhuma semana com dado."
-                if ultima is None
-                else f"Dados insuficientes: a última semana com dado da fonte {fonte_id} é a SE "
-                f"{ultima['semana']}/{ultima['ano']} (termina em {(ultima['inicio'] + timedelta(days=6)).strftime('%d/%m/%Y')}), "
-                f"mais antiga que o limite de {limite / 24:.0f} dias da fonte."
+                f"Desatualizado: a última semana publicada pela fonte é a SE {ultima['semana']}/{ultima['ano']} "
+                f"(até {fim}), mais antiga que o limite de {limite / 24:.0f} dias. "
+                "A fonte ainda não publicou semanas mais recentes."
             )
         saida.append(
             {
@@ -154,9 +157,10 @@ def resumo_agravos(db: Session, agora: datetime) -> list[dict]:
                 "nome": nome,
                 "fonte_id": fonte_id,
                 "utilizavel": utilizavel,
+                "desatualizado": desatualizado,
                 "ultima_semana_com_dado": ref,
                 "motivo": motivo,
-                "ultima_semana": ref if utilizavel else None,
+                "ultima_semana": ref,
                 "casos": mostra["casos"] if mostra else None,
                 "casos_estimados": mostra["casos_estimados"] if mostra else None,
                 "confirmados": mostra["confirmados"] if mostra else None,

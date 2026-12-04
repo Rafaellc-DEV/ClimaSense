@@ -1,5 +1,4 @@
 import { render, screen, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { App } from "@/app/App";
 import { simularApi, usuarioTeste } from "@/features/evento/testes";
 import { clienteConsultas } from "@/lib/api";
@@ -101,24 +100,47 @@ function abrir(mapa: Record<string, unknown>) {
   render(<App />);
 }
 
-test("mostra só arboviroses recentes e recolhe o velho e o sem fonte, sem cartão com número", async () => {
+test("dengue, chikungunya e leptospirose têm cartão; o velho aparece com selo Desatualizado e a semana", async () => {
   abrir({ "/saude/resumo": resumo(), "/saude/semanal": itens([10, 12, 14, 20, 30, 36]) });
-  const dengue = await screen.findByRole("region", { name: "Dengue" });
+  const dengue = await screen.findByRole("region", { name: /Dengue/ });
   expect(within(dengue).getByText("36")).toBeInTheDocument();
   expect(await within(dengue).findByText("subindo")).toBeInTheDocument();
   expect(within(dengue).getByText(/InfoDengue, atualizado/)).toBeInTheDocument();
-  const chik = screen.getByRole("region", { name: "Chikungunya" });
+  expect(within(dengue).queryByText("Desatualizado")).not.toBeInTheDocument();
+  const chik = screen.getByRole("region", { name: /Chikungunya/ });
   expect(within(chik).getByText(/< 5/)).toBeInTheDocument();
-  // velhos: leptospirose (25 dias) e zika (sem fonte) só no item recolhido
-  expect(screen.queryByRole("region", { name: "Leptospirose" })).not.toBeInTheDocument();
-  expect(screen.queryByRole("region", { name: "Zika" })).not.toBeInTheDocument();
-  const resumoVelhos = screen.getByText(/Dados que não estão atualizados \(2\)/);
-  await userEvent.click(resumoVelhos);
-  expect(screen.getByText(/Leptospirose:/).closest("li")).toHaveTextContent(/há \d+ dias/);
+  // leptospirose com a semana de 25 dias atrás: o número aparece, com o selo e a data a que se refere (RF-19)
+  const lepto = screen.getByRole("region", { name: /Leptospirose/ });
+  expect(within(lepto).getByText("3")).toBeInTheDocument();
+  expect(within(lepto).getByText("Desatualizado")).toBeInTheDocument();
+  expect(
+    within(lepto).getByText(/Último dado publicado pela fonte: semana de .* \(há \d+ dias\)/),
+  ).toBeInTheDocument();
+  // zika não tem fonte: Dados insuficientes, sem cartão nem número (RN-01)
+  expect(screen.queryByRole("region", { name: /Zika/ })).not.toBeInTheDocument();
   expect(screen.getByText(/Zika:/).closest("li")).toHaveTextContent(
     "Dados insuficientes: falta a fonte de casos de zika",
   );
   expect(document.body.textContent).not.toMatch(/%/);
+});
+
+test("o selo vem do campo desatualizado do backend", async () => {
+  abrir({
+    "/saude/resumo": resumo(null, [
+      agravo({
+        agravo: "dengue",
+        nome: "Dengue",
+        fonte_id: "infodengue",
+        ultima_semana: semana(3),
+        casos: 40,
+        desatualizado: true,
+      }),
+    ]),
+    "/saude/semanal": itens([10, 20, 30, 40]),
+  });
+  const dengue = await screen.findByRole("region", { name: /Dengue/ });
+  expect(within(dengue).getByText("40")).toBeInTheDocument();
+  expect(within(dengue).getByText("Desatualizado")).toBeInTheDocument();
 });
 
 test("janela de leptospirose só aparece com alagamento declarado, curta e com a fonte", async () => {
@@ -140,20 +162,21 @@ test("sem janela ativa, não fala de leptospirose fora do item recolhido", async
   expect(screen.queryByText(/vigilância até/)).not.toBeInTheDocument();
 });
 
-test("sem nenhum dado recente diz Dados insuficientes, nunca zero", async () => {
+test("sem nenhuma semana com dado diz Dados insuficientes, nunca zero", async () => {
   abrir({
     "/saude/resumo": resumo(null, [
       agravo({
         agravo: "dengue",
         nome: "Dengue",
         fonte_id: "infodengue",
-        ultima_semana: semana(40),
-        casos: 0,
+        ultima_semana: null,
+        casos: null,
       }),
     ]),
   });
-  expect(await screen.findByText(/nenhuma arbovirose tem dado recente/)).toBeInTheDocument();
-  expect(screen.queryByRole("region", { name: "Dengue" })).not.toBeInTheDocument();
+  expect(await screen.findByText(/nenhuma fonte de casos por semana tem dado/)).toBeInTheDocument();
+  expect(screen.queryByRole("region", { name: /Dengue/ })).not.toBeInTheDocument();
+  expect(screen.getByText(/Dengue:/).closest("li")).toHaveTextContent("Dados insuficientes");
 });
 
 describe("regras", () => {

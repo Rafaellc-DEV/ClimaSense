@@ -314,7 +314,7 @@ def test_semana_utilizavel_usa_o_fim_da_semana_contra_o_limite_da_fonte():
     assert saude_agravos.semana_utilizavel("fonte-sem-limite", date(2020, 1, 5), AGORA)
 
 
-def test_resumo_so_devolve_contagem_de_semana_utilizavel(equipe, sessao):
+def test_resumo_devolve_semana_velha_marcada_como_desatualizada(equipe, sessao):
     c, _ = equipe  # relógio dos testes: 15/10/2026
     sessao.execute(text("delete from gold.saude_semanal"))
     _semana(sessao, "dengue", "infodengue", date(2026, 10, 11), 80)
@@ -323,14 +323,16 @@ def test_resumo_so_devolve_contagem_de_semana_utilizavel(equipe, sessao):
     por = {a["agravo"]: a for a in r["dados"]["agravos"]}
     assert por["dengue"]["utilizavel"] is True and por["dengue"]["casos"] == 80
     assert por["dengue"]["ultima_semana_com_dado"]["inicio"] == "2026-10-11"
-    assert por["dengue"]["motivo"] is None
-    chik = por["chikungunya"]
-    assert chik["utilizavel"] is False
-    assert chik["casos"] is None and chik["ultima_semana"] is None and chik["variacao_4s_pct"] is None
+    assert por["dengue"]["motivo"] is None and por["dengue"]["desatualizado"] is False
+    chik = por["chikungunya"]  # série parada: o último dado vem, com o selo e a semana (RF-19, ADR 0019)
+    assert chik["utilizavel"] is False and chik["desatualizado"] is True
+    assert chik["casos"] == 7 and chik["ultima_semana"]["inicio"] == "2024-02-11"
     assert chik["ultima_semana_com_dado"]["inicio"] == "2024-02-11"
-    assert chik["motivo"].startswith("Dados insuficientes") and "infodengue" in chik["motivo"]
+    assert chik["motivo"].startswith("Desatualizado") and "SE" in chik["motivo"]
     sem = por["leptospirose"]  # nenhuma semana: ausência, nunca zero
-    assert sem["utilizavel"] is False and sem["ultima_semana_com_dado"] is None and sem["casos"] is None
+    assert sem["utilizavel"] is False and sem["desatualizado"] is False
+    assert sem["ultima_semana_com_dado"] is None and sem["casos"] is None
+    assert sem["motivo"].startswith("Dados insuficientes")
 
 
 def test_semana_com_casos_nulos_nao_e_a_ultima_com_dado(equipe, sessao):
