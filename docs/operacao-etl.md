@@ -266,8 +266,9 @@ Essas duas cargas adicionais devem ser autorizadas separadamente se forem necess
 
 `scripts/preparar-agendamento.ps1` sem parâmetros apenas valida a definição. Após aprovação da cadência/capacidade,
 um único responsável pode registrar `ClimaSense-ETL-Operacional` usando `-Registrar -PermitirRemoto`.
-Sua ação chama `scripts/atualizar-operacional.ps1 -PermitirRemoto`; a CLI também exige `--permitir-remoto` para
-o perfil novo quando o destino não for local. Isso não muda a semântica dos comandos ETL antigos.
+Sua ação chama `scripts/atualizar-operacional.ps1 -PermitirRemoto`. Desde 04/12/2026 a CLI não exige mais
+`--permitir-remoto` para o perfil `operacional` com destino remoto; a opção continua aceita, por compatibilidade com
+os scripts. A trava por fonte continua valendo. Isso não muda a semântica dos comandos ETL antigos.
 Tarefa a cada 15 min, uma instância (`IgnoreNew`), limite de três horas, sem privilégios elevados.
 O modelo preparado exige usuário conectado e máquina ligada; não oferece disponibilidade contínua com o PC desligado.
 Não registrar simultaneamente os exemplos antigos de tarefas diárias/tempo-real/cron.
@@ -344,7 +345,7 @@ metade do limite de `frescor.toml`, garantido pelo teste `test_cadencia_cabe_no_
 
 ### Onde roda
 
-**Windows (ativo nesta máquina).** Tarefa `ClimaSense-ETL-Operacional`, a cada 15 min, uma instância por vez
+**Windows (removido em 28/11/2026 a pedido do dono: a janela do PowerShell abria a cada 15 min e as rodadas eram interrompidas, código 0xC000013A).** Tarefa `ClimaSense-ETL-Operacional`, a cada 15 min, uma instância por vez
 (`IgnoreNew`), sem privilégio elevado. Cada rodada acrescenta ao log `logs/etl-operacional-AAAA-MM.log`.
 
 ```powershell

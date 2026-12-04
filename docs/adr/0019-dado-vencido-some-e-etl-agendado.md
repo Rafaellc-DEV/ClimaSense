@@ -1,6 +1,6 @@
 # ADR 0019 — Dado vencido some da interface; ETL agendado para todas as fontes
 
-- **Situação:** aceita (decisão do dono do projeto em 28/11/2026, antes da apresentação ao cliente)
+- **Situação:** aceita em parte. O item 1 foi revogado no mesmo dia (ver "Revisão" no fim).
 - **Data:** 28/11/2026
 - **Base:** RF-10, RF-19, RF-42, RNF-05; RN-01, RN-02; limites em `backend/climasense/etl/frescor.toml` (ADR 0015)
 
@@ -48,3 +48,22 @@ tempos em tempos, e que dado desatualizado não apareça no sistema.
   da tela Fontes. Esbarrar na trava não conta como falha e não adia a próxima tentativa.
 - A coordenação (gestor) ganha `executar_etl`: o botão "Buscar dados mais recentes" da tela Fontes dispara a coleta das
   fontes que não estão em dia e das que vencem em até 6 h (chuva, rios, alertas, previsão). Fonte já em coleta é pulada.
+
+## Revisão (28/11/2026, depois da apresentação)
+
+O item 1 foi revogado. Na apresentação, o topo do Mapa mostrou "Dados insuficientes" em todos os cartões, com a chuva,
+a previsão e a maré em dia no banco. A regra escondia a resposta inteira quando qualquer fonte dela tinha vencido, e os
+alertas vencem em 1 h. Para o dono, dado desatualizado deve aparecer. Voltou o comportamento anterior: o valor aparece
+com o selo "Desatualizado" (RF-19). Continuam valendo a tela Fontes só com as fontes atualizadas, a trava por fonte, a
+cadência por fonte e o botão do gestor. A tarefa do Windows foi removida (abria uma janela a cada 15 min).
+
+## Revisão (04/12/2026, Saúde semanal)
+
+A tela Saúde ainda escondia o número quando a última semana passava do limite da fonte: com o InfoDengue na SE 46 e o
+SINAN na SE 42, a tela inteira virou "Dados insuficientes". A regra da revisão de 28/11 passa a valer também ali: a
+semana mais recente aparece com o número, o selo "Desatualizado" e a data a que se refere (`desatualizado` em
+`/saude/resumo`); o relatório executivo e o texto do WhatsApp marcam a semana como desatualizada. Só a fonte sem nenhuma
+semana com dado continua como "Dados insuficientes" (RN-01).
+
+O botão "Buscar dados mais recentes" passa a incluir sempre o InfoDengue e o SINAN. A coleta deles podia estar em dia
+(limite de 8 e 15 dias) com a semana publicada já velha, porque as fontes publicam com atraso; antes o botão os pulava.
