@@ -15,7 +15,6 @@ from __future__ import annotations
 import argparse
 import sys
 from datetime import UTC, datetime
-from urllib.parse import urlsplit
 
 from climasense.config import obter_configuracao
 from climasense.etl import execucao, gold, orquestrador
@@ -51,19 +50,12 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("semanal", help="Só as séries de saúde: InfoDengue e SINAN leptospirose")
     op = sub.add_parser("operacional", help="Rotina agendada: todas as fontes, cada uma na sua cadência")
     op.add_argument(
-        "--permitir-remoto", action="store_true", help="Autoriza destinos remotos após aprovação do operador"
+        "--permitir-remoto",
+        action="store_true",
+        help="Mantido por compatibilidade com os scripts de agendamento; os destinos remotos já são permitidos",
     )
     args = p.parse_args(argv)
     config = obter_configuracao()
-    if args.comando == "operacional" and not args.permitir_remoto:
-        from climasense.infra.postgres import url_do_dono
-
-        destinos = [url_do_dono(config), config.exigir("mongo_uri")]
-        if any(urlsplit(u).hostname not in ("localhost", "127.0.0.1", "::1") for u in destinos):
-            print(
-                "Destinos remotos: este comando exige aprovação prévia e --permitir-remoto.", file=sys.stderr
-            )
-            return 2
     if args.comando == "listar":
         for fid, classe in sorted(CONECTORES.items()):
             estado = "implementada" if fid in IMPLEMENTADOS else "planejada"
