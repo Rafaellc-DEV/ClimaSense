@@ -124,6 +124,8 @@ def montar(
         "estagio_oficial": oficial,
         "saude": saude,
         "acoes_concluidas": concluidas,
+        "acoes_planejadas": [a for a in do_periodo["itens"] if a["situacao"] == "planejada"],
+        "acoes_contagens": do_periodo["contagens"],
         "acoes_por_distrito": do_periodo["por_distrito"],
         "estagios": [
             {

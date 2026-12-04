@@ -166,6 +166,47 @@ test("documento com marca, número, resumo, destaques e as seções fixas; só a
   expect(within(folha).queryByText(/Desabrigados|ocupação/i)).not.toBeInTheDocument();
 });
 
+test("ações da equipe preenchem o relatório: frase no resumo e grupos em andamento, planejadas e concluídas", async () => {
+  const acao = (id: string, situacao: string, descricao: string, extra = {}) => ({
+    id,
+    territorio_id: "distrito-7",
+    territorio_nome: "Distrito 7",
+    tipo: "outro",
+    descricao,
+    responsavel: "Equipe DS7",
+    situacao,
+    inicio_em: AGORA,
+    criada_em: AGORA,
+    autor_nome: "Mari Lima",
+    ...extra,
+  });
+  simularApi({
+    ...base(),
+    "/boletim": {
+      ...boletim,
+      dados: {
+        ...boletim.dados,
+        acoes_planejadas: [acao("p1", "planejada", "Visita às famílias da encosta.")],
+        acoes_concluidas: [acao("c1", "concluida", "Limpeza do canal.", { fim_em: AGORA })],
+        acoes_contagens: { em_andamento: 1, planejada: 1, concluida: 1 },
+      },
+    },
+  });
+  window.history.pushState({}, "", "/app/acoes");
+  render(<App />);
+  const folha = await screen.findByRole("article", { name: "Relatório executivo — Secretaria de Saúde" });
+  const resumo = await within(folha).findByRole("region", { name: "Resumo" });
+  expect(resumo).toHaveTextContent(
+    "A equipe registrou 3 ações no período: 1 concluída, 1 em andamento e 1 planejada.",
+  );
+  const acoes = within(folha).getByRole("region", { name: "Ações da equipe" });
+  expect(within(acoes).getByText("Em andamento (1)")).toBeInTheDocument();
+  expect(within(acoes).getByText("Planejadas (1)")).toBeInTheDocument();
+  expect(within(acoes).getByText("Concluídas no período (1)")).toBeInTheDocument();
+  expect(acoes).toHaveTextContent("Visita às famílias da encosta.");
+  expect(acoes).toHaveTextContent("Limpeza do canal.");
+});
+
 test("imprimir chama o navegador; copiar manda o texto para o WhatsApp, sem criar registro", async () => {
   const pedidos = simularApi(base());
   const imprimir = vi.fn();

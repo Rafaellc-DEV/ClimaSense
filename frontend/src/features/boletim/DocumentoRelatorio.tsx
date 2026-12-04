@@ -17,6 +17,7 @@ import { atualizada, diaMes, nomeCurto, quandoAs, useFontesResumo } from "@/feat
 import { dadosDe, NIVEL_ALERTA, type ResumoSaude } from "@/features/saude/tipos";
 import {
   destaques,
+  fraseAcoes,
   fraseChuva,
   fraseSaude,
   fraseSituacao,
@@ -58,8 +59,19 @@ export function DocumentoRelatorio() {
   const distritos = [...(b?.estagios ?? [])].sort(ordemPorNome);
   const emAndamento = b?.acoes_em_andamento ?? [];
   const concluidas = b?.acoes_concluidas ?? [];
+  const planejadas = b?.acoes_planejadas ?? [];
+  const gruposAcoes = [
+    { rotulo: "Em andamento", itens: emAndamento },
+    { rotulo: "Planejadas", itens: planejadas },
+    { rotulo: "Concluídas no período", itens: concluidas },
+  ].filter((g) => g.itens.length > 0);
   const resumo = b
-    ? [fraseSituacao(distritos), fraseChuva(b.chuva), fraseSaude(saude, saudeR.isError)].filter(Boolean)
+    ? [
+        fraseSituacao(distritos),
+        fraseChuva(b.chuva),
+        fraseAcoes(b),
+        fraseSaude(saude, saudeR.isError),
+      ].filter(Boolean)
     : [];
   const topicos = destaques(b, saude, emAndamento.length);
   const fontesMeta = fontesDado(juntarFontes(r.data, saudeR.data));
@@ -79,6 +91,18 @@ export function DocumentoRelatorio() {
         }`,
     ),
     ...(topicos.length ? ["", "*Destaques*", ...topicos.map((t) => `- ${t}`)] : []),
+    ...(gruposAcoes.length
+      ? [
+          "",
+          "*Ações da equipe*",
+          ...gruposAcoes.flatMap((g) =>
+            g.itens.map(
+              (a) =>
+                `- ${nomeCurto(a.territorio_nome ?? "Recife")} (${g.rotulo.toLowerCase()}): ${a.descricao}`,
+            ),
+          ),
+        ]
+      : []),
     "",
     "Fonte: ClimaSense / Vigidesastres. Confira na APAC e no Cemaden. Defesa Civil: 199.",
   ].join("\n");
@@ -339,7 +363,16 @@ export function DocumentoRelatorio() {
                             <th scope="row">{a.nome}</th>
                             <td>
                               {a.ultima_semana ? diaMes(a.ultima_semana.inicio) : "sem dado"}
-                              {a.incompleta && <small> (incompleta)</small>}
+                              {(a.incompleta || a.desatualizado) && (
+                                <small>
+                                  {" "}
+                                  (
+                                  {[a.incompleta && "incompleta", a.desatualizado && "desatualizada"]
+                                    .filter(Boolean)
+                                    .join(", ")}
+                                  )
+                                </small>
+                              )}
                             </td>
                             <td>{formatarNumero(a.casos)}</td>
                             <td>{a.nivel_alerta ? NIVEL_ALERTA[a.nivel_alerta].rotulo : "sem nível"}</td>
@@ -359,24 +392,28 @@ export function DocumentoRelatorio() {
 
               <section className={estilos.secao} aria-labelledby="bo-registro">
                 <h3 id="bo-registro">Ações da equipe</h3>
-                {emAndamento.length === 0 && concluidas.length === 0 ? (
-                  <p>Nenhuma ação registrada no período.</p>
-                ) : (
-                  <ul className={estilos.registros}>
-                    {[
-                      ...emAndamento.map((a) => ["Em andamento", a] as const),
-                      ...concluidas.map((a) => ["Concluída", a] as const),
-                    ]
-                      .slice(0, 12)
-                      .map(([rotulo, a]) => (
+                <p>{fraseAcoes(b)}</p>
+                {gruposAcoes.map((g) => (
+                  <div key={g.rotulo}>
+                    <h4 className={estilos.grupoAcoes}>
+                      {g.rotulo} ({g.itens.length})
+                    </h4>
+                    <ul className={estilos.registros}>
+                      {g.itens.map((a) => (
                         <li key={a.id}>
-                          <b>{a.territorio_nome}</b> ({rotulo}): {a.descricao}
+                          <b>{a.territorio_nome}</b>: {a.descricao}
                           {a.responsavel ? `. Responsável: ${a.responsavel}` : ""}
-                          {a.inicio_em ? `. Desde ${quandoAs(a.inicio_em)}` : ""}.
+                          {a.fim_em && g.itens === concluidas
+                            ? `. Concluída ${quandoAs(a.fim_em)}`
+                            : a.inicio_em
+                              ? `. ${g.itens === planejadas ? "Prevista para" : "Desde"} ${quandoAs(a.inicio_em)}`
+                              : ""}
+                          .
                         </li>
                       ))}
-                  </ul>
-                )}
+                    </ul>
+                  </div>
+                ))}
               </section>
             </>
           )}

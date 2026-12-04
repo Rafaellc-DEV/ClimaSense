@@ -90,6 +90,13 @@ class Boletim(BaseModel):
         description="Estágio oficial do COP para a cidade (não há oficial por distrito); null = sem registro"
     )
     acoes_concluidas: list[Acao] = Field(description="Concluídas dentro do período")
+    acoes_planejadas: list[Acao] = Field(
+        default_factory=list, description="Planejadas registradas pela equipe no período, ainda não iniciadas"
+    )
+    acoes_contagens: dict[str, int] = Field(
+        default_factory=dict,
+        description="Ações registradas no período por situação (planejada, em_andamento, concluida, cancelada)",
+    )
     acoes_por_distrito: list[AndamentoDistrito] = Field(
         description="Ações do período por distrito e situação"
     )

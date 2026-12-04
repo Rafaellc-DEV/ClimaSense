@@ -9,7 +9,31 @@ import { NIVEL_ALERTA, type ResumoSaude } from "@/features/saude/tipos";
 export type Boletim = Esquemas["Boletim"] & {
   periodo?: { desde: string; ate: string } | null;
   acoes_concluidas?: Acao[] | null;
+  acoes_planejadas?: Acao[] | null;
+  /** Ações registradas no período, por situação (planejada, em_andamento, concluida, cancelada). */
+  acoes_contagens?: Record<string, number> | null;
 };
+
+const contagem = (n: number, um: string, varios: string) => `${formatarNumero(n)} ${n === 1 ? um : varios}`;
+
+/** Frase das ações para o resumo, feita só do que a equipe registrou (RF-15 a RF-17). */
+export function fraseAcoes(b: Boletim | undefined): string {
+  if (!b) return "";
+  const c = b.acoes_contagens ?? {};
+  const total = Object.values(c).reduce((s, n) => s + n, 0);
+  const andamento = b.acoes_em_andamento?.length ?? 0;
+  if (total === 0 && andamento === 0) return "A equipe não registrou ações no período.";
+  const partes = [
+    c.concluida ? contagem(c.concluida, "concluída", "concluídas") : "",
+    andamento ? `${formatarNumero(andamento)} em andamento` : "",
+    c.planejada ? contagem(c.planejada, "planejada", "planejadas") : "",
+    c.cancelada ? contagem(c.cancelada, "cancelada", "canceladas") : "",
+  ].filter(Boolean);
+  const abertura = total
+    ? `A equipe registrou ${contagem(total, "ação", "ações")} no período`
+    : "A equipe tem ações em andamento";
+  return `${abertura}${partes.length ? `: ${listaEmFrase(partes)}` : ""}.`;
+}
 export type Distrito = Boletim["estagios"][number];
 
 /** BOL-2026-1105-1700: ano, mês e dia, hora e minuto da emissão (hora do Recife). */

@@ -126,6 +126,12 @@
   padding-left: 1.2em;
   line-height: 1.45;
 }
+.grupoAcoes {
+  margin: var(--e-2) 0 var(--e-1);
+  font-size: var(--t-corpo);
+  font-weight: 700;
+  color: var(--cs-tinta);
+}
 .registros time {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
