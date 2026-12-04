@@ -1574,6 +1574,26 @@
               "default": 24,
               "title": "Horizonte H"
             }
+          },
+          {
+            "name": "historico_desde_ano",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 2100,
+                  "minimum": 1990
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Recorte do histórico; vazio = toda a base",
+              "title": "Historico Desde Ano"
+            },
+            "description": "Recorte do histórico; vazio = toda a base"
           }
         ],
         "responses": {
@@ -6382,6 +6402,22 @@
             "title": "Acoes Concluidas",
             "description": "Concluídas dentro do período"
           },
+          "acoes_planejadas": {
+            "items": {
+              "$ref": "#/components/schemas/Acao"
+            },
+            "type": "array",
+            "title": "Acoes Planejadas",
+            "description": "Planejadas registradas pela equipe no período, ainda não iniciadas"
+          },
+          "acoes_contagens": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Acoes Contagens",
+            "description": "Ações registradas no período por situação (planejada, em_andamento, concluida, cancelada)"
+          },
           "acoes_por_distrito": {
             "items": {
               "$ref": "#/components/schemas/AndamentoDistrito"
@@ -9140,6 +9176,66 @@
           "periodo_fim"
         ],
         "title": "HistoricoOcorrencias"
+      },
+      "HistoricoUsado": {
+        "properties": {
+          "desde_ano": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Desde Ano",
+            "description": "Recorte pedido; null = toda a base"
+          },
+          "contado_desde": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contado Desde",
+            "description": "Ano a partir do qual as ocorrências contaram de fato"
+          },
+          "primeiro_ano": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primeiro Ano",
+            "description": "Primeiro ano com ocorrência na base"
+          },
+          "ultimo_ano": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultimo Ano",
+            "description": "Último ano com ocorrência na base"
+          }
+        },
+        "type": "object",
+        "required": [
+          "desde_ano",
+          "contado_desde",
+          "primeiro_ano",
+          "ultimo_ano"
+        ],
+        "title": "HistoricoUsado"
       },
       "HoraObservada": {
         "properties": {
@@ -12086,6 +12182,20 @@
             "minimum": 1.0,
             "title": "Horizonte H",
             "description": "Próximas horas do cenário"
+          },
+          "historico_desde_ano": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2100.0,
+                "minimum": 1990.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Historico Desde Ano",
+            "description": "Só contam as ocorrências de alagamento e deslizamento a partir de 1º de janeiro deste ano (ex.: depois de uma obra que acabou com o alagamento); null = toda a base"
           }
         },
         "type": "object",
@@ -12543,6 +12653,30 @@
           "horizonte_h": {
             "type": "integer",
             "title": "Horizonte H"
+          },
+          "historico_primeiro_ano": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Historico Primeiro Ano",
+            "description": "Primeiro ano com ocorrência na base da Defesa Civil; null = base não carregada"
+          },
+          "historico_ultimo_ano": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Historico Ultimo Ano",
+            "description": "Último ano com ocorrência na base da Defesa Civil"
           }
         },
         "type": "object",
@@ -13437,7 +13571,13 @@
           "utilizavel": {
             "type": "boolean",
             "title": "Utilizavel",
-            "description": "true = a semana mais recente com dado não é mais velha que o limite de frescor da fonte. false = série parada ou sem dado: nenhuma contagem é devolvida (vêm nulas) e `motivo` explica"
+            "description": "true = a semana mais recente com dado não é mais velha que o limite de frescor da fonte"
+          },
+          "desatualizado": {
+            "type": "boolean",
+            "title": "Desatualizado",
+            "description": "true = há semana com dado, mas ela passou do limite de frescor: as contagens vêm assim mesmo, para a tela mostrar com o selo 'Desatualizado' (RF-19, ADR 0019 revisado)",
+            "default": false
           },
           "ultima_semana_com_dado": {
             "anyOf": [
@@ -13448,7 +13588,7 @@
                 "type": "null"
               }
             ],
-            "description": "Semana mais recente com casos publicados (mesmo quando não utilizável); null sem nenhum dado"
+            "description": "Semana mais recente com casos publicados; null sem nenhum dado"
           },
           "motivo": {
             "anyOf": [
@@ -13460,7 +13600,7 @@
               }
             ],
             "title": "Motivo",
-            "description": "'Dados insuficientes: ...' quando não utilizável; null quando utilizável"
+            "description": "'Desatualizado: ...' quando a semana passou do limite; 'Dados insuficientes: ...' sem nenhum dado; null quando a semana está em dia"
           },
           "ultima_semana": {
             "anyOf": [
@@ -13471,7 +13611,7 @@
                 "type": "null"
               }
             ],
-            "description": "Semana a que se referem as contagens; null quando não utilizável (RN-01)"
+            "description": "Semana a que se referem as contagens; null só quando a fonte não tem nenhuma semana (RN-01)"
           },
           "casos": {
             "anyOf": [
@@ -13881,6 +14021,17 @@
       },
       "ResumoSimulacao": {
         "properties": {
+          "historico": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HistoricoUsado"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Período do histórico de ocorrências que entrou no cálculo"
+          },
           "por_classe": {
             "additionalProperties": {
               "additionalProperties": {

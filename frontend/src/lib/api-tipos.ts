@@ -2093,6 +2093,18 @@ export interface components {
        */
       acoes_concluidas: components["schemas"]["Acao"][];
       /**
+       * Acoes Planejadas
+       * @description Planejadas registradas pela equipe no período, ainda não iniciadas
+       */
+      acoes_planejadas?: components["schemas"]["Acao"][];
+      /**
+       * Acoes Contagens
+       * @description Ações registradas no período por situação (planejada, em_andamento, concluida, cancelada)
+       */
+      acoes_contagens?: {
+        [key: string]: number;
+      };
+      /**
        * Acoes Por Distrito
        * @description Ações do período por distrito e situação
        */
@@ -3085,6 +3097,29 @@ export interface components {
       periodo_inicio: string | null;
       /** Periodo Fim */
       periodo_fim: string | null;
+    };
+    /** HistoricoUsado */
+    HistoricoUsado: {
+      /**
+       * Desde Ano
+       * @description Recorte pedido; null = toda a base
+       */
+      desde_ano: number | null;
+      /**
+       * Contado Desde
+       * @description Ano a partir do qual as ocorrências contaram de fato
+       */
+      contado_desde: number | null;
+      /**
+       * Primeiro Ano
+       * @description Primeiro ano com ocorrência na base
+       */
+      primeiro_ano: number | null;
+      /**
+       * Ultimo Ano
+       * @description Último ano com ocorrência na base
+       */
+      ultimo_ano: number | null;
     };
     /** HoraObservada */
     HoraObservada: {
@@ -4141,6 +4176,11 @@ export interface components {
        * @description Próximas horas do cenário
        */
       horizonte_h: number;
+      /**
+       * Historico Desde Ano
+       * @description Só contam as ocorrências de alagamento e deslizamento a partir de 1º de janeiro deste ano (ex.: depois de uma obra que acabou com o alagamento); null = toda a base
+       */
+      historico_desde_ano?: number | null;
     };
     /** PedidoTrocaSenha */
     PedidoTrocaSenha: {
@@ -4316,6 +4356,16 @@ export interface components {
       mare_m: number | null;
       /** Horizonte H */
       horizonte_h: number;
+      /**
+       * Historico Primeiro Ano
+       * @description Primeiro ano com ocorrência na base da Defesa Civil; null = base não carregada
+       */
+      historico_primeiro_ano?: number | null;
+      /**
+       * Historico Ultimo Ano
+       * @description Último ano com ocorrência na base da Defesa Civil
+       */
+      historico_ultimo_ano?: number | null;
     };
     /** PrevisaoSituacao */
     PrevisaoSituacao: {
@@ -4620,17 +4670,23 @@ export interface components {
       fonte_id: string;
       /**
        * Utilizavel
-       * @description true = a semana mais recente com dado não é mais velha que o limite de frescor da fonte. false = série parada ou sem dado: nenhuma contagem é devolvida (vêm nulas) e `motivo` explica
+       * @description true = a semana mais recente com dado não é mais velha que o limite de frescor da fonte
        */
       utilizavel: boolean;
-      /** @description Semana mais recente com casos publicados (mesmo quando não utilizável); null sem nenhum dado */
+      /**
+       * Desatualizado
+       * @description true = há semana com dado, mas ela passou do limite de frescor: as contagens vêm assim mesmo, para a tela mostrar com o selo 'Desatualizado' (RF-19, ADR 0019 revisado)
+       * @default false
+       */
+      desatualizado: boolean;
+      /** @description Semana mais recente com casos publicados; null sem nenhum dado */
       ultima_semana_com_dado: components["schemas"]["SemanaRef"] | null;
       /**
        * Motivo
-       * @description 'Dados insuficientes: ...' quando não utilizável; null quando utilizável
+       * @description 'Desatualizado: ...' quando a semana passou do limite; 'Dados insuficientes: ...' sem nenhum dado; null quando a semana está em dia
        */
       motivo?: string | null;
-      /** @description Semana a que se referem as contagens; null quando não utilizável (RN-01) */
+      /** @description Semana a que se referem as contagens; null só quando a fonte não tem nenhuma semana (RN-01) */
       ultima_semana: components["schemas"]["SemanaRef"] | null;
       /**
        * Casos
@@ -4815,6 +4871,8 @@ export interface components {
     };
     /** ResumoSimulacao */
     ResumoSimulacao: {
+      /** @description Período do histórico de ocorrências que entrou no cálculo */
+      historico?: components["schemas"]["HistoricoUsado"] | null;
       /**
        * Por Classe
        * @description Contagem de bairros por classe: alagamento, deslizamento e estagio_sugerido
@@ -6423,6 +6481,8 @@ export interface operations {
     parameters: {
       query?: {
         horizonte_h?: number;
+        /** @description Recorte do histórico; vazio = toda a base */
+        historico_desde_ano?: number | null;
       };
       header?: never;
       path?: never;
