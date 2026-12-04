@@ -178,6 +178,16 @@ class PremissasAtuais(BaseModel):
     )
     mare_m: float | None = Field(description="Maré máxima prevista no horizonte (Open-Meteo)")
     horizonte_h: int
+    historico_primeiro_ano: int | None = Field(
+        default=None,
+        description="Primeiro ano com ocorrência na base da Defesa Civil; null = base não carregada",
+    )
+    historico_ultimo_ano: int | None = Field(
+        default=None, description="Último ano com ocorrência na base da Defesa Civil"
+    )
+
+
+ANO_MINIMO_HISTORICO = 1990
 
 
 class PedidoSimulacao(BaseModel):
@@ -190,11 +200,18 @@ class PedidoSimulacao(BaseModel):
         ge=-3, le=5, description="Nível previsto da maré junto do pico, em m; null = desconhecido"
     )
     horizonte_h: int = Field(ge=1, le=72, description="Próximas horas do cenário")
+    historico_desde_ano: int | None = Field(
+        default=None,
+        ge=ANO_MINIMO_HISTORICO,
+        le=2100,
+        description="Só contam as ocorrências de alagamento e deslizamento a partir de 1º de janeiro deste ano "
+        "(ex.: depois de uma obra que acabou com o alagamento); null = toda a base",
+    )
 
     def premissas(self) -> dom_sim.Premissas:
         if self.duracao_h > self.horizonte_h:
             raise RegistroInvalido(422, "A duração da chuva não pode passar do horizonte do cenário.")
-        return dom_sim.Premissas(**self.model_dump())
+        return dom_sim.Premissas(**self.model_dump(exclude={"historico_desde_ano"}))
 
 
 class ImpactoPessoas(BaseModel):
@@ -309,7 +326,17 @@ class PessoasEmAlerta(BaseModel):
     criterio: str
 
 
+class HistoricoUsado(BaseModel):
+    desde_ano: int | None = Field(description="Recorte pedido; null = toda a base")
+    contado_desde: int | None = Field(description="Ano a partir do qual as ocorrências contaram de fato")
+    primeiro_ano: int | None = Field(description="Primeiro ano com ocorrência na base")
+    ultimo_ano: int | None = Field(description="Último ano com ocorrência na base")
+
+
 class ResumoSimulacao(BaseModel):
+    historico: HistoricoUsado | None = Field(
+        default=None, description="Período do histórico de ocorrências que entrou no cálculo"
+    )
     por_classe: dict[str, dict[str, int]] = Field(
         description="Contagem de bairros por classe: alagamento, deslizamento e estagio_sugerido"
     )
@@ -345,11 +372,17 @@ class ImpactoPrevisto(Simulacao):
 )
 def impacto_previsto(
     horizonte_h: int = Query(default=24, ge=1, le=72),
+    historico_desde_ano: int | None = Query(
+        default=None,
+        ge=ANO_MINIMO_HISTORICO,
+        le=2100,
+        description="Recorte do histórico; vazio = toda a base",
+    ),
     _: Contexto = Depends(consultar),
     db: Session = Depends(obter_sessao),
     agora: datetime = Depends(relogio),
 ) -> RespostaDados[ImpactoPrevisto]:
-    dados = impacto_territorial.analisar(db, agora, horizonte_h)
+    dados = impacto_territorial.analisar(db, agora, horizonte_h, historico_desde_ano)
     fs = (
         servico.FONTE_PREVISAO,
         servico.FONTE_MARE,
@@ -402,7 +435,7 @@ def premissas_atuais(
     _: Contexto = Depends(consultar), db: Session = Depends(obter_sessao), agora: datetime = Depends(relogio)
 ) -> RespostaDados[PremissasAtuais]:
     dados = sim.premissas_atuais(db, agora)
-    faltam = [k for k, v in dados.items() if v is None]
+    faltam = [k for k, v in dados.items() if v is None and not k.startswith("historico_")]
     return RespostaDados(
         dados=PremissasAtuais(**dados),
         meta=Meta(
@@ -430,7 +463,7 @@ def simular(
     agora: datetime = Depends(relogio),
 ) -> RespostaDados[Simulacao]:
     p = erro_de_negocio(pedido.premissas)
-    dados = sim.simular(db, p, agora)
+    dados = sim.simular(db, p, agora, pedido.historico_desde_ano)
     return RespostaDados(
         dados=Simulacao(**dados),
         meta=Meta(

@@ -139,12 +139,12 @@ def preparar(serie, emitida, mare, emitida_mare, obs, agora, horizonte, parametr
     return p, avaliacao
 
 
-def analisar(db: Session, agora: datetime, horizonte_h: int = 24) -> dict:
+def analisar(db: Session, agora: datetime, horizonte_h: int = 24, desde_ano: int | None = None) -> dict:
     if not 1 <= horizonte_h <= 72:
         raise ValueError("Horizonte deve estar entre 1 e 72 horas.")
     agora = agora.replace(tzinfo=UTC) if agora.tzinfo is None else agora.astimezone(UTC)
     tempo = perf_counter()
-    est = simulador._estatico(db)
+    est = simulador._estatico(db, desde_ano) if desde_ano else simulador._estatico(db)
     parametros = estagios.parametros_atuais(db)["parametros"]
     inicio = agora.replace(minute=0, second=0, microsecond=0)
     previsoes = cenarios.previsao_por_emissao_distritos(db, list(est["distritos"]), inicio, agora)
@@ -240,5 +240,6 @@ def analisar(db: Session, agora: datetime, horizonte_h: int = 24) -> dict:
             "ordem_de_atencao_distritos": simulador._ordem_distritos(
                 est["distritos"], distritos, arbo["por_distrito"]
             ),
+            "historico": simulador.historico_usado(db, est, desde_ano),
         },
     }

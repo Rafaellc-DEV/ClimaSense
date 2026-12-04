@@ -745,6 +745,45 @@ describe("Simulador", () => {
     );
   }, 20000);
 
+  it("recorte do histórico: escolher 'A partir de 2020' recalcula só com as ocorrências desde 2020", async () => {
+    const pedidos = simularApi(
+      rotas({
+        "/cenarios/premissas-atuais": atuais({ historico_primeiro_ano: 2014, historico_ultimo_ano: 2024 }),
+      }),
+      { "/cenarios/simular": resultado },
+    );
+    abrir();
+    const u = userEvent.setup();
+    const seletor = await screen.findByLabelText("Histórico de alagamento e deslizamento");
+    expect(within(seletor).getByRole("option", { name: "Toda a base (desde 2014)" })).toBeInTheDocument();
+    expect(screen.getByText(/como um alagamento que parou depois de uma obra/)).toBeInTheDocument();
+    // o primeiro cálculo usa toda a base
+    await waitFor(() => expect(pedidos.some((p) => p.url.endsWith("/cenarios/simular"))).toBe(true));
+    const primeiro = pedidos.find((p) => p.url.endsWith("/cenarios/simular"));
+    expect(primeiro?.corpo).toMatchObject({ historico_desde_ano: null });
+    await u.selectOptions(seletor, "2020");
+    await waitFor(
+      () =>
+        expect(
+          pedidos.some(
+            (p) =>
+              p.url.endsWith("/cenarios/simular") &&
+              (p.corpo as { historico_desde_ano?: number }).historico_desde_ano === 2020,
+          ),
+        ).toBe(true),
+      { timeout: 5000 },
+    );
+  });
+
+  it("sem histórico carregado, o seletor dá lugar a Dados insuficientes", async () => {
+    simularApi(rotas(), { "/cenarios/simular": resultado });
+    abrir();
+    expect(
+      await screen.findByText(/o histórico de ocorrências da Defesa Civil ainda não foi carregado/),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText("Histórico de alagamento e deslizamento")).not.toBeInTheDocument();
+  });
+
   it("Cenários salvos lista os cenários e abre um", async () => {
     simularApi(rotas({ "/cenarios": { dados: [{ id: "c1", nome: "Chuva de maio", criado_em: AGORA }] } }), {
       "/cenarios/simular": resultado,

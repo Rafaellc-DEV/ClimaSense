@@ -21,6 +21,22 @@ export interface Premissas {
   chuva_acumulada_mm: number | null;
   mare_m: number | null;
   horizonte_h: number | null;
+  /** Só contam as ocorrências a partir deste ano; ausente ou `null` = toda a base. */
+  historico_desde_ano?: number | null;
+}
+
+/** O que `/cenarios/premissas-atuais` devolve, além das premissas: os anos que o histórico cobre. */
+export type PremissasAtuais = Partial<Premissas> & {
+  historico_primeiro_ano?: number | null;
+  historico_ultimo_ano?: number | null;
+};
+
+/** Período do histórico de ocorrências que entrou no cálculo. */
+export interface HistoricoUsado {
+  desde_ano: number | null;
+  contado_desde: number | null;
+  primeiro_ano: number | null;
+  ultimo_ano: number | null;
 }
 
 /** O formulário guarda texto: vazio = sem dado (nunca zero). */
@@ -117,6 +133,7 @@ export interface ResultadoSimulacao {
     ordem_de_atencao_distritos?: OrdemDistrito[] | null;
     arboviroses?: ResumoArboviroses | null;
     pessoas_vulneraveis_em_alerta?: unknown;
+    historico?: HistoricoUsado | null;
   } | null;
   experimental?: boolean;
   calculado_em?: string | null;

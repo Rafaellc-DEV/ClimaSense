@@ -22,6 +22,7 @@ import { DetalheDistrito, EstagioPorDistrito } from "./EstagioPorDistrito";
 import { infoEstagio } from "@/features/evento/estagios";
 import type { CenarioPronto } from "./cenarios";
 import { OrdemAtencao } from "./OrdemAtencao";
+import { SeletorHistorico } from "./Historico";
 import { PainelPremissas } from "./Premissas";
 import {
   deAtuais,
@@ -34,6 +35,7 @@ import {
   type Formulario,
   type ItemSimulado,
   type Premissas,
+  type PremissasAtuais,
   type ResultadoSimulacao,
 } from "./tipos";
 import estilos from "./Simulador.module.css";
@@ -98,12 +100,26 @@ export function TelaSimulador() {
     retry: false,
     staleTime: 10_000,
   });
+  // recorte do histórico de ocorrências (ex.: depois de uma obra); null = toda a base
+  const [historicoDesde, setHistoricoDesde] = useState<number | null>(null);
   const analise = useConsultaViva<Envelope<ResultadoSimulacao>>(
-    modo === "atual" ? `/cenarios/impacto-previsto?horizonte_h=${horizonteAtual}` : null,
+    modo === "atual"
+      ? `/cenarios/impacto-previsto?horizonte_h=${horizonteAtual}${
+          historicoDesde !== null ? `&historico_desde_ano=${historicoDesde}` : ""
+        }`
+      : null,
   );
-  const atuais = useConsulta<Envelope<Partial<Premissas>>>("/cenarios/premissas-atuais", {
+  const atuais = useConsulta<Envelope<PremissasAtuais>>("/cenarios/premissas-atuais", {
     staleTime: 5 * 60_000,
   });
+  const seletorHistorico = (
+    <SeletorHistorico
+      primeiro={atuais.data?.dados?.historico_primeiro_ano}
+      ultimo={atuais.data?.dados?.historico_ultimo_ano}
+      valor={historicoDesde}
+      aoMudar={setHistoricoDesde}
+    />
+  );
   const parametros = useConsulta<unknown>("/estagios/parametros", { staleTime: 10 * 60_000 });
   const limiares = useMemo(() => limiaresDe(parametros.data), [parametros.data]);
   const salvos = useConsulta<Envelope<CenarioSalvo[]>>("/cenarios", { staleTime: 30_000 });
@@ -117,6 +133,10 @@ export function TelaSimulador() {
   const chave = premissas ? JSON.stringify(premissas) : "";
   const [pronta, setPronta] = useAtraso<Premissas | null>(premissas, chave, ATRASO_MS);
   const pronto = atuais.isPending ? null : pronta; // espera os valores atuais antes do primeiro cálculo
+  const pedido = useMemo(
+    () => (pronto ? { ...pronto, historico_desde_ano: historicoDesde } : null),
+    [pronto, historicoDesde],
+  );
 
   // ao mexer na chuva sem duração definida, a duração assume o horizonte (a chuva espalhada em todo o cenário)
   const mudar = (campo: CampoNumerico, valor: string) =>
@@ -143,8 +163,8 @@ export function TelaSimulador() {
 
   // ---- cálculo: recalcula sozinho ao mudar a premissa (RF-24, RF-28)
   const calculo = useQuery<Envelope<ResultadoSimulacao>, ErroApi>({
-    queryKey: ["simulador", pronto ? JSON.stringify(pronto) : null],
-    queryFn: () => enviar<Envelope<ResultadoSimulacao>>("/cenarios/simular", pronto),
+    queryKey: ["simulador", pedido ? JSON.stringify(pedido) : null],
+    queryFn: () => enviar<Envelope<ResultadoSimulacao>>("/cenarios/simular", pedido),
     enabled: modo === "manual" && pronto !== null && podeSimular(pronto),
     placeholderData: keepPreviousData,
     staleTime: 5 * 60_000,
@@ -181,7 +201,7 @@ export function TelaSimulador() {
   const [nome, setNome] = useState("");
   const [avisoSalvar, setAvisoSalvar] = useState<string | null>(null);
   const salvar = useMutation({
-    mutationFn: () => enviar("/cenarios", { nome: nome.trim(), premissas: pronto }),
+    mutationFn: () => enviar("/cenarios", { nome: nome.trim(), premissas: pedido }),
     onSuccess: () => {
       setAvisoSalvar(`Cenário "${nome.trim()}" salvo.`);
       setNome("");
@@ -194,6 +214,7 @@ export function TelaSimulador() {
     onSuccess: (r) => {
       setAvisoSalvar(null);
       setModo("manual");
+      setHistoricoDesde(r.dados.premissas?.historico_desde_ano ?? null);
       aplicar(deAtuais(r.dados.premissas));
       setDialogo(null);
     },
@@ -265,6 +286,7 @@ export function TelaSimulador() {
               aoHorizonte={mudarHorizonte}
               aoUsarAtual={() => setEditado(null)}
               aoCenario={aplicarCenario}
+              historico={seletorHistorico}
             />
           ) : (
             <section className={estilos.painelBloco} aria-label="Previsão atual por distrito">
@@ -275,6 +297,7 @@ export function TelaSimulador() {
                 opcoes={HORIZONTES.map((h) => ({ valor: h, rotulo: `${h} h` }))}
                 aoMudar={setHorizonteAtual}
               />
+              {seletorHistorico}
               <p>As regras permanecem disponíveis quando há insumos suficientes, mesmo sem modelo de ML.</p>
               {acessoPrevia && (
                 <div>

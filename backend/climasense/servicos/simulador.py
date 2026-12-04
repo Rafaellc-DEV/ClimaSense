@@ -44,12 +44,32 @@ def limpar_cache() -> None:
         _cache.clear()
 
 
-def _estatico(db: Session) -> dict:
-    """Malha e histórico por bairro: mudam no máximo uma vez por dia (carga das ocorrências)."""
+FUSO = ZoneInfo("America/Recife")
+
+
+def anos_do_historico(db: Session) -> tuple[int | None, int | None]:
+    """Primeiro e último ano com ocorrência na base (hora do Recife). `(None, None)` = base vazia ou não carregada."""
+    linha = db.execute(
+        text(
+            "select extract(year from min(registrado_em at time zone 'America/Recife'))::integer, "
+            "extract(year from max(registrado_em at time zone 'America/Recife'))::integer "
+            "from silver.ocorrencias where fonte_id = :f and tipo in ('alagamento', 'deslizamento')"
+        ),
+        {"f": FONTE_OCORRENCIAS},
+    ).first()
+    return (linha[0], linha[1]) if linha else (None, None)
+
+
+def _estatico(db: Session, desde_ano: int | None = None) -> dict:
+    """Malha e histórico por bairro: mudam no máximo uma vez por dia (carga das ocorrências).
+
+    `desde_ano` recorta o histórico: só contam as ocorrências a partir de 1º de janeiro desse ano (hora do Recife).
+    Serve para tirar do cálculo o que mudou, como o alagamento que parou depois de uma obra. `None` = toda a base."""
     agora_s = time.monotonic()
+    chave = f"estatico:{desde_ano or 'tudo'}"
     if CACHE_ESTATICO_S > 0:
         with _trava:
-            guardado = _cache.get("estatico")
+            guardado = _cache.get(chave)
         if guardado and agora_s - guardado[0] < CACHE_ESTATICO_S:
             return guardado[1]
     distritos, bairros = estagios._territorios(db)
@@ -63,17 +83,22 @@ def _estatico(db: Session) -> dict:
     contagens: dict[tuple[str, str], int] = {}
     desde = None
     if carregou:
+        inicio = datetime(desde_ano, 1, 1, tzinfo=FUSO) if desde_ano else None
         contagens = {
             (t, tipo): n
             for t, tipo, n in db.execute(
                 text(
                     "select territorio_id, tipo, count(*)::integer from silver.ocorrencias "
-                    "where fonte_id = :f and tipo in ('alagamento', 'deslizamento') group by 1, 2"
+                    "where fonte_id = :f and tipo in ('alagamento', 'deslizamento') "
+                    "and (cast(:i as timestamptz) is null or registrado_em >= cast(:i as timestamptz)) "
+                    "group by 1, 2"
                 ),
-                {"f": FONTE_OCORRENCIAS},
+                {"f": FONTE_OCORRENCIAS, "i": inicio},
             )
         }
         desde = prioridade_vulnerabilidade._desde(db)
+        if desde_ano and (desde is None or desde_ano > desde):
+            desde = desde_ano
     historico = {
         bid: dom.Historico(
             alagamento=contagens.get((bid, "alagamento"), 0) if carregou else None,
@@ -82,11 +107,28 @@ def _estatico(db: Session) -> dict:
         )
         for bid, _, _ in bairros
     }
-    resultado = {"distritos": distritos, "bairros": bairros, "historico": historico, "carregou": carregou}
+    resultado = {
+        "distritos": distritos,
+        "bairros": bairros,
+        "historico": historico,
+        "carregou": carregou,
+        "historico_desde": desde,
+    }
     if CACHE_ESTATICO_S > 0:
         with _trava:
-            _cache["estatico"] = (agora_s, resultado)
+            _cache[chave] = (agora_s, resultado)
     return resultado
+
+
+def historico_usado(db: Session, est: dict, desde_ano: int | None) -> dict:
+    """Recorte do histórico aplicado ao cálculo, para a tela dizer de quando a quando contou."""
+    primeiro, ultimo = anos_do_historico(db) if est.get("carregou") else (None, None)
+    return {
+        "desde_ano": desde_ano,
+        "contado_desde": est.get("historico_desde"),
+        "primeiro_ano": primeiro,
+        "ultimo_ano": ultimo,
+    }
 
 
 def vulneraveis_por_territorio(db: Session) -> dict[str, dom.Vulneraveis] | None:
@@ -95,10 +137,10 @@ def vulneraveis_por_territorio(db: Session) -> dict[str, dom.Vulneraveis] | None
 
 
 # ------------------------------------------------------------------ simulação
-def simular(db: Session, p: dom.Premissas, agora: datetime) -> dict:
+def simular(db: Session, p: dom.Premissas, agora: datetime, desde_ano: int | None = None) -> dict:
     inicio = time.perf_counter()
     par = estagios.parametros_atuais(db)["parametros"]
-    est = _estatico(db)
+    est = _estatico(db, desde_ano) if desde_ano else _estatico(db)
     vul = vulneraveis_por_territorio(db)
     por_bairro: dict[str, dom.Resultado] = {}
     por_distrito: dict[str, list[tuple[str, dom.Resultado]]] = {}
@@ -126,6 +168,7 @@ def simular(db: Session, p: dom.Premissas, agora: datetime) -> dict:
         "pessoas_vulneraveis_em_alerta": dom.pessoas_em_alerta(
             {b: r.estagio_sugerido for b, r in por_bairro.items()}, vul
         ),
+        "historico": historico_usado(db, est, desde_ano),
     }
     return {
         "itens": itens,
@@ -199,10 +242,12 @@ def _ler_chuva_apac_72h(db: Session, hoje) -> float | None:
 
 
 def premissas_atuais(db: Session, agora: datetime) -> dict:
-    """Valores sugeridos a partir das fontes reais; `None` quando a fonte falta."""
+    """Valores sugeridos a partir das fontes reais; `None` quando a fonte falta. Inclui os anos que o histórico de
+    ocorrências cobre, para a tela oferecer o recorte."""
     par = estagios.parametros_atuais(db)["parametros"]
     inicio = agora.replace(minute=0, second=0, microsecond=0)
     ds = list(estagios._territorios(db)[0])
+    primeiro_ano, ultimo_ano = anos_do_historico(db)
     insumos = estagios.insumos_distritos(db, ds, agora, par)
     prev = [i.chuva_prev_24h_mm for i, _ in insumos.values() if i.chuva_prev_24h_mm is not None]
     horizonte = 24
@@ -215,6 +260,8 @@ def premissas_atuais(db: Session, agora: datetime) -> dict:
         "chuva_acumulada_mm": _chuva_apac_72h(db, agora),
         "mare_m": round(max(niveis), 2) if niveis else None,
         "horizonte_h": horizonte,
+        "historico_primeiro_ano": primeiro_ano,
+        "historico_ultimo_ano": ultimo_ano,
     }
 
 
@@ -244,7 +291,7 @@ def salvar(
 ) -> dict:
     """O servidor recalcula o resultado: o que fica guardado é o que o ClimaSense calculou, não o que veio do cliente."""
     nome = _limpar_nome(nome)
-    resultado = simular(db, p, agora)
+    resultado = simular(db, p, agora, premissas.get("historico_desde_ano"))
     resultado["fontes"] = fontes
     try:
         cid = db.execute(

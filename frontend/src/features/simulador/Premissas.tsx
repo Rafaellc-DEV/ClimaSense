@@ -190,7 +190,9 @@ export function PainelPremissas({
   aoHorizonte,
   aoUsarAtual,
   aoCenario,
+  historico,
 }: {
+  historico?: ReactNode;
   form: Formulario;
   atuais: Partial<TipoPremissas> | undefined;
   fontes: FonteMeta[];
@@ -285,6 +287,7 @@ export function PainelPremissas({
         valor={form.horizonte_h}
         aoMudar={aoHorizonte}
       />
+      {historico}
       <Botao variante="secundario" onClick={aoUsarAtual} larguraTotal>
         Usar a previsão atual
       </Botao>
