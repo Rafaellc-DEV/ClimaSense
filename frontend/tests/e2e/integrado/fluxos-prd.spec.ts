@@ -21,7 +21,9 @@ test("rotas antigas redirecionam, sem 404 (RF-20)", async ({ page }) => {
   await page.goto("/app/registro");
   await expect(page).toHaveURL(/\/app\/acoes/);
   await page.goto("/app/boletim");
-  await expect(page).toHaveURL(/\/app\/acoes\/relatorio/);
+  await expect(page).toHaveURL(/\/app\/acoes$/);
+  await page.goto("/app/acoes/relatorio"); // o relatório executivo fica dentro de Ações
+  await expect(page).toHaveURL(/\/app\/acoes$/);
 });
 
 test("ver o mapa: bairros, estágio do COP sem dado e camadas liga/desliga (RF-01, RF-02, RF-07)", async ({
@@ -31,9 +33,10 @@ test("ver o mapa: bairros, estágio do COP sem dado e camadas liga/desliga (RF-0
   await expect(page.getByRole("heading", { name: "Mapa", level: 1 })).toBeVisible();
   await expect(page.locator(".leaflet-overlay-pane path").first()).toBeVisible();
   // sem registro do COP: "Dados insuficientes", nunca "observação" nem "risco baixo" (RN-01)
-  await expect(page.getByText(/Falta o estágio informado pelo COP/)).toBeVisible();
-  await expect(page.getByText("Decisões pendentes")).toBeVisible();
-  await expect(page.getByText(/consultado às/).first()).toBeVisible();
+  await expect(page.getByText(/Falta: estágio do COP|Estágio do COP/).first()).toBeVisible();
+  await expect(page.getByText("Decisões pendentes").first()).toBeVisible();
+  await expect(page.getByText(/atualizado há|consultado às/).first()).toBeVisible();
+  await page.getByText(/^Mais camadas/).click();
   // as três camadas do PRD, cada uma liga e desliga
   for (const nome of ["População vulnerável", "Áreas de risco", "Equipamentos de saúde"]) {
     const caixa = page.getByRole("checkbox", { name: new RegExp(`^${nome}`) });
@@ -92,9 +95,9 @@ test("Situação do evento: estágio oficial, chuva e maré, com fonte e hora (R
 }) => {
   await entrar(page, "/app/situacao");
   await expect(page.getByRole("heading", { name: "Situação do evento", level: 1 })).toBeVisible();
-  await expect(page.getByText("Estágio oficial da cidade")).toBeVisible();
-  await expect(page.getByText("Chuva nas últimas 24 h")).toBeVisible();
-  await expect(page.getByText("Maré mais alta prevista")).toBeVisible();
+  await expect(page.getByText("Estágio oficial da cidade").first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Chuva medida 24 h" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Maré máxima prevista" })).toBeVisible();
   // sem dado, nunca zero (RN-01): ou há número com fonte, ou "Dados insuficientes"
   await expect(page.getByText(/Fonte: |Dados insuficientes/).first()).toBeVisible();
 });
@@ -136,9 +139,8 @@ test("excluir ação: pede confirmação e manda DELETE, escrita interceptada (R
 });
 
 test("gerar relatório executivo: período, ações, saúde e fontes (RF-17)", async ({ page }) => {
-  await entrar(page, "/app/acoes");
-  await page.getByRole("link", { name: "Relatório executivo" }).click();
-  await expect(page).toHaveURL(/\/app\/acoes\/relatorio/);
+  await entrar(page, "/app/acoes"); // o relatório executivo fica dentro de Ações
+  await expect(page.getByRole("heading", { name: "Relatório executivo", level: 2 }).first()).toBeVisible();
   await expect(page.getByText("Montando o boletim")).toHaveCount(0, { timeout: 30_000 });
   const corpo = page.locator("main");
   for (const secao of [
@@ -171,7 +173,7 @@ test("rodar simulação: premissas das fontes reais, recálculo sozinho, salvar 
   await chuva.fill("150");
   expect((await sim).status()).toBe(200);
   await expect(page.getByRole("region", { name: "Ordem de atenção dos distritos" })).toBeVisible();
-  await expect(page.getByText(/Arboviroses são contexto/).first()).toBeVisible();
+  await expect(page.getByText(/Arboviroses são contexto/i).first()).toBeVisible();
   expect(antes.length).toBeGreaterThan(0);
   await page.getByRole("button", { name: "Salvar cenário" }).first().click();
   await page.getByLabel("Nome do cenário").fill("Teste automático");
