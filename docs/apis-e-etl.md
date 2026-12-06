@@ -89,7 +89,7 @@ Somente após autorização, confirmação de backup e orçamento de armazenamen
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/preparar-agendamento.ps1 -Registrar -PermitirRemoto
 ```
 
-O `.env` fica na raiz; seus valores não devem ir para logs. O comando novo recusa destino remoto sem
-`--permitir-remoto`; essa opção não substitui a autorização do grupo. Para uma rodada manual aprovada,
+O `.env` fica na raiz; seus valores não devem ir para logs. Desde 04/12/2026 o comando aceita destino remoto
+sem `--permitir-remoto` (a opção segue aceita por compatibilidade); ela não substitui a autorização do grupo. Para uma rodada manual aprovada,
 `scripts/atualizar-operacional.ps1 -PermitirRemoto`. A saída diferente de zero sinaliza falha em algum passo.
 Execução abandonada não é encerrada automaticamente: inspecionar trabalhador e histórico antes da recuperação.

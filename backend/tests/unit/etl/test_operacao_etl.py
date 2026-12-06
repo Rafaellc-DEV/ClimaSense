@@ -49,7 +49,13 @@ def test_retentativas_so_get_limite_e_retry_after_limitado():
         assert politica.get_retry_after(HTTPResponse(headers={"Retry-After": "3600"})) == 15
 
 
-def test_operacional_bloqueia_remoto_antes_de_criar_engine(monkeypatch, capsys):
+class _ChegouAoBanco(Exception):
+    pass
+
+
+@pytest.mark.parametrize("argv", [["operacional"], ["operacional", "--permitir-remoto"]])
+def test_operacional_segue_para_o_banco_remoto_sem_trava(monkeypatch, argv):
+    """Desde 04/12/2026 o operacional roda nos bancos remotos; a opção antiga segue aceita."""
     from climasense.etl import __main__ as cli
     from tests.conftest import configuracao_teste
 
@@ -57,6 +63,10 @@ def test_operacional_bloqueia_remoto_antes_de_criar_engine(monkeypatch, capsys):
         database_url="postgresql://localhost/teste", mongo_uri="mongodb://exemplo.invalid"
     )
     monkeypatch.setattr(cli, "obter_configuracao", lambda: config)
-    monkeypatch.setattr(cli, "engine_do_dono", lambda *a: pytest.fail("Abriu engine antes da aprovação"))
-    assert cli.main(["operacional"]) == 2
-    assert "aprovação prévia" in capsys.readouterr().err
+
+    def engine(*_a):
+        raise _ChegouAoBanco
+
+    monkeypatch.setattr(cli, "engine_do_dono", engine)
+    with pytest.raises(_ChegouAoBanco):
+        cli.main(argv)
