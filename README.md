@@ -1,14 +1,131 @@
-<p align="center"><img src="docs/brand/climasense-logo.png" alt="ClimaSense" width="360"></p>
+<p align="center">
+  <img src="docs/site/inicio/banner-inicio.png" alt="ClimaSense: antecipar riscos, orientar decisões, cuidar do território">
+</p>
 
-> **Antecipar riscos. Orientar decisões. Cuidar do território.**
+<p align="center">
+  <a href="https://sites.google.com/cesar.school/grupo3-p5"><img src="https://img.shields.io/badge/Google_Sites-0F4C75?style=for-the-badge&logo=google&logoColor=white" alt="Google Sites"></a>
+  <a href="https://drive.google.com/drive/folders/1DKBOcJzxmYdgEpXayVWcWk3K1q0r6Yw4"><img src="https://img.shields.io/badge/Google_Drive-0B6F6C?style=for-the-badge&logo=googledrive&logoColor=white" alt="Google Drive"></a>
+  <a href="https://miro.com/app/board/uXjVHtQ-ITo=/"><img src="https://img.shields.io/badge/Miro-0E2433?style=for-the-badge&logo=miro&logoColor=EDB105" alt="Miro"></a>
+</p>
 
-O ClimaSense reúne dados de clima, território e saúde do Recife para ajudar a Vigilância em Saúde a decidir **quais territórios precisam de atenção primeiro, por quais motivos e com qual nível de confiança**. Ele também comunica à população os avisos que já foram revisados pela equipe.
+## 💡 Olá, somos o ClimaSense!
 
-Projeto acadêmico da disciplina de Análise e Visualização de Dados (AVD), CESAR School. O ClimaSense **não substitui** os alertas oficiais da Defesa Civil.
+> O ClimaSense é o painel da Vigilância em Saúde do Recife (Vigidesastres) para antecipar o impacto das chuvas por bairro e acompanhar a resposta da equipe. Ele junta, em um só lugar, chuva medida e prevista, maré, histórico de alagamentos e deslizamentos, população vulnerável, unidades de saúde e agravos como dengue e leptospirose. **O sistema sugere; a equipe decide.**
+
+Projeto do Grupo 3 (AVD 2026.2, CESAR School) para um cliente real, a Secretaria de Saúde do Recife. O ClimaSense **não substitui** os alertas oficiais da Defesa Civil.
+
+<p align="center">
+  <img src="docs/site/inicio/destaques-inicio.png" alt="94 bairros, 8 distritos sanitários, 9 fontes públicas e 4 estágios do COP. Apresentado e aprovado pela Vigidesastres">
+</p>
 
 ---
 
-## Como o projeto é organizado
+## 🧭 Acompanhar, antecipar e responder
+
+<p align="center">
+  <img src="docs/site/inicio/pilares-inicio.png" alt="Acompanhar: mapa, situação e saúde. Antecipar: simulador e previsão. Responder: ações e relatório">
+</p>
+
+<details>
+  <summary>🧩 Princípios do sistema</summary>
+  <br/>
+
+| Princípio | Na prática |
+| :--- | :--- |
+| Somente dados reais | Nada simulado no produto; cada número mostra a fonte e a hora |
+| Ausência de dado não é risco baixo | Sem dado, a tela diz “Dados insuficientes”, nunca zero |
+| Prioridade não é probabilidade | Risco aparece como estágio (Observação, Atenção, Alerta, Crítico), nunca como percentual |
+| Decisão humana por último | O sistema sugere; a equipe declara o estágio e registra as ações |
+| Privacidade | Só dados agregados, nada que identifique pessoas |
+
+  <br/>
+</details>
+
+---
+
+## 🖥️ Telas do sistema
+
+Da entrada da equipe até a última funcionalidade, com dados reais das fontes públicas. Clique em cada etapa para ver as telas.
+
+<details>
+  <summary>🔐 Acesso e acompanhamento: entrada, mapa, dashboards, situação e saúde</summary>
+  <br/>
+
+<img src="docs/site/telas/01-entrar.png" alt="Entrada da equipe" width="100%">
+
+<img src="docs/site/telas/02-mapa.png" alt="Mapa: o Recife em uma tela" width="100%">
+
+<img src="docs/site/telas/03-mapa-bairro.png" alt="Ficha do bairro" width="100%">
+
+<img src="docs/site/telas/04-mapa-camadas.png" alt="Camadas do mapa" width="100%">
+
+<img src="docs/site/telas/05-dashboards.png" alt="Dashboards" width="100%">
+
+<img src="docs/site/telas/06-situacao.png" alt="Situação do evento" width="100%">
+
+<img src="docs/site/telas/07-saude.png" alt="Saúde depois da chuva" width="100%">
+
+  <br/>
+</details>
+
+<details>
+  <summary>📝 Resposta: ações da equipe e relatório executivo</summary>
+  <br/>
+
+<img src="docs/site/telas/08-acoes.png" alt="Ações da equipe" width="100%">
+
+<img src="docs/site/telas/09-relatorio.png" alt="Relatório executivo automático" width="100%">
+
+  <br/>
+</details>
+
+<details>
+  <summary>🌧️ Antecipação: simulador e chuva prevista</summary>
+  <br/>
+
+<img src="docs/site/telas/10-simulador-hipotetico.png" alt="Simulador: cenário hipotético" width="100%">
+
+<img src="docs/site/telas/11-simulador-previsao.png" alt="Simulador: previsão por distrito" width="100%">
+
+<img src="docs/site/telas/12-simulador-historico.png" alt="Simulador: período do histórico" width="100%">
+
+<img src="docs/site/telas/13-chuva.png" alt="Chuva nos próximos 3 dias" width="100%">
+
+  <br/>
+</details>
+
+<details>
+  <summary>📡 Fontes de dados e versão para celular</summary>
+  <br/>
+
+<img src="docs/site/telas/14-fontes.png" alt="Fontes de dados" width="100%">
+
+<img src="docs/site/telas/15-celular.png" alt="Também no celular" width="100%">
+
+  <br/>
+</details>
+
+---
+
+## 👥 Equipe
+
+| Integrante | Função |
+| :--- | :--- |
+| **Rafael Lyra Costa** | Identidade visual e frontend |
+| **Gabriel Abreu de Sousa Barbosa** | Backend e ML |
+| **Mateus José Galvão de Melo Guimarães** | Backend e ML |
+| **João Pedro Aguiar Morais** | Requisitos, histórias e diagramas |
+| **Caio Guimarães Rocha** | Requisitos, histórias e diagramas |
+
+---
+
+## 🛠️ Para desenvolver
+
+Guia técnico para rodar, testar e entender o projeto.
+
+<details>
+  <summary>🗂️ Como o projeto é organizado</summary>
+  <br/>
 
 O projeto segue **Spec-Driven Development**: especificação → design → tarefas → execução.
 
@@ -31,13 +148,23 @@ ClimaSense/
 └── scripts/          utilitários (ex.: gerar o traço cartográfico)
 ```
 
-## Pré-requisitos
+  <br/>
+</details>
+
+<details>
+  <summary>📋 Pré-requisitos</summary>
+  <br/>
 
 - Python **3.12** ou mais novo
 - Node.js **22**
 - Acesso ao **MongoDB Atlas** (bronze e território) e a um **Postgres** (Neon na nuvem ou o `docker-compose.yml` local)
 
-## Primeira configuração
+  <br/>
+</details>
+
+<details>
+  <summary>⚙️ Primeira configuração</summary>
+  <br/>
 
 O ambiente virtual **`.venv`** fica dentro da pasta `ClimaSense` e é criado no seu computador (ele não vai para o Git). Um único script cria a `.venv`, instala todas as bibliotecas Python e do frontend e prepara o `.env`.
 
@@ -53,7 +180,12 @@ As bibliotecas estão fixadas em [`backend/requirements.txt`](backend/requiremen
 
 > O arquivo `.env` **nunca** vai para o Git. O `pre-commit` roda o gitleaks e bloqueia commits que contenham credenciais.
 
-## Banco de dados e primeiro acesso
+  <br/>
+</details>
+
+<details>
+  <summary>🗄️ Banco de dados e primeiro acesso</summary>
+  <br/>
 
 No `.env`, além de `MONGO_URI` e `DATABASE_URL`, preencha `ADMIN_EMAIL` e `ADMIN_SENHA_INICIAL` (pelo menos 10 caracteres; uma frase curta funciona bem). Se o `SESSION_SECRET` estiver vazio, o `setup.ps1` gera um, ou gere com `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
 
@@ -68,7 +200,12 @@ cd ..
 
 No primeiro acesso, o ClimaSense pede a troca da senha. As demais contas da equipe são criadas pelo administrador; cada pessoa recebe uma senha temporária, que precisa trocar ao entrar.
 
-## Carregar os dados reais
+  <br/>
+</details>
+
+<details>
+  <summary>📥 Carregar os dados reais</summary>
+  <br/>
 
 Com o `.env` preenchido, dentro de `backend` (cada comando busca a fonte real pela internet):
 
@@ -83,7 +220,12 @@ Ou fonte a fonte: `etl run open-meteo-historico`, `etl run open-meteo-previsao`,
 O catálogo de conectores implementados e planejados está em [`docs/apis-e-etl.md`](docs/apis-e-etl.md), com detalhes em
 [`docs/dicionario-dados/`](docs/dicionario-dados/). Conector implementado não comprova carga bem-sucedida no banco.
 
-## Rodar em desenvolvimento
+  <br/>
+</details>
+
+<details>
+  <summary>▶️ Rodar em desenvolvimento</summary>
+  <br/>
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\dev.ps1
@@ -95,7 +237,12 @@ Para desligar, aperte **Ctrl+C** no terminal.
 - API: http://localhost:8000/api/v1 · documentação interativa em http://localhost:8000/api/docs
 - Vitrine da identidade visual (só em desenvolvimento): http://localhost:5173/_vitrine
 
-## Testes
+  <br/>
+</details>
+
+<details>
+  <summary>✅ Testes</summary>
+  <br/>
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/testar_backend_local.py -q -m "not atlas and not integracao"
@@ -112,7 +259,12 @@ O executor isolado remove URLs de bancos e não lê `.env`. Testes de integraç�
 exigem um Postgres **descartável**: suas fixtures apagam e recriam esquemas.
 Não aponte `DATABASE_URL_TESTE` para bancos compartilhados ou com dados a preservar.
 
-## Estudo de ML: risco de alagamento
+  <br/>
+</details>
+
+<details>
+  <summary>🤖 Estudo de ML: risco de alagamento</summary>
+  <br/>
 
 **Atualização meteorológica:** diagnóstico, correções do ETL, validação isolada e plano de implantação
 em [`docs/operacao-etl.md`](docs/operacao-etl.md). Iniciar `dev.ps1` não atualiza as fontes.
@@ -152,7 +304,12 @@ escolha `--saida` e `--modelo` para não sobrescrever as evidências desta entre
 A [revisão da consolidação](docs/ml/consolidacao-academica.md) registra patches,
 arquivos locais preservados e validações executadas.
 
-## Situação atual
+  <br/>
+</details>
+
+<details>
+  <summary>📌 Situação atual</summary>
+  <br/>
 
 | Marco | Situação |
 |---|---|
@@ -164,10 +321,14 @@ arquivos locais preservados e validações executadas.
 | M5 ETL em POO e fontes reais (Open-Meteo) | Concluído |
 | M6 em diante (séries, cenários, avaliações, telas da equipe) | Implementações presentes; análise territorial integrada ao Simulador. Aceite e limitações em [`docs/ml/integracao-territorial.md`](docs/ml/integracao-territorial.md); o plano histórico está em [`specs/tasks.md`](specs/tasks.md) |
 
-## Origem do código
+  <br/>
+</details>
+
+<details>
+  <summary>🧬 Origem do código</summary>
+  <br/>
 
 O ClimaSense une o que já existia nos projetos da disciplina, **sem alterar as pastas originais** e usando **somente dados reais**: o ETL (`Projeto-ETL_AVD`), a visualização territorial com MongoDB Atlas (`Desktop/AVD`, Aula 07) e os métodos estatísticos das Atividades 3 e 4. A tabela completa de origem está no [`design.md` §4.1](specs/design.md).
 
-## Equipe
-
-Grupo 3, AVD 2026.2, CESAR School.
+  <br/>
+</details>
