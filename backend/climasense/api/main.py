@@ -12,6 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from climasense import __version__
 from climasense.api.erros import registrar_tratadores
+from climasense.api.frontend import servir_frontend
 from climasense.api.routers import (
     acoes,
     admin_login,
@@ -122,8 +123,11 @@ def criar_app(config: Configuracao | None = None) -> FastAPI:
     async def ciclo_de_vida(_: FastAPI):
         tarefas = []
         if config.ambiente != "teste" and config.database_url is not None:
-            tarefas.append(asyncio.create_task(_expirar_periodicamente(config)))
-            tarefas.append(asyncio.create_task(_aquecer_periodicamente(config)))
+            # Sem comunicados no ar, não há o que encerrar: não acorda o banco a cada minuto à toa (ADR 0020).
+            if config.func_comunicados or config.func_landing_publica:
+                tarefas.append(asyncio.create_task(_expirar_periodicamente(config)))
+            if config.aquecimento_ativo:
+                tarefas.append(asyncio.create_task(_aquecer_periodicamente(config)))
         yield
         for t in tarefas:
             t.cancel()
@@ -154,6 +158,9 @@ def criar_app(config: Configuracao | None = None) -> FastAPI:
     for roteador in roteadores_ativos(config):
         v1.include_router(roteador)
     app.include_router(v1)
+    # Por último: a rota das telas pega tudo o que as rotas da API não pegaram.
+    if config.frontend_dist is not None:
+        servir_frontend(app, config.frontend_dist)
     return app
 
 

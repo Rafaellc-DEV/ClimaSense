@@ -59,6 +59,13 @@ class Configuracao(BaseSettings):
     func_mapa_portatil: bool = False  # /territorios/mapa-portatil
     func_estatisticas_series: bool = False  # /series/estatisticas
 
+    # Hospedagem gratuita (ADR 0020): a renovação do cache consulta o banco a cada 45 s e mantém o Neon sempre ligado,
+    # o que esgota a cota mensal do plano gratuito. Desligada, cada tela lê o banco quando é aberta.
+    aquecimento_ativo: bool = True
+    # Pasta com o build do frontend (`npm run build`). Definida (no contêiner de produção), a API também entrega
+    # as telas no mesmo endereço, e o cookie de sessão continua no mesmo site (ADR 0013, ADR 0020).
+    frontend_dist: Path | None = None
+
     admin_email: str | None = None
     admin_senha_inicial: SecretStr | None = None
 
