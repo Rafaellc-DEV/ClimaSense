@@ -875,8 +875,26 @@ button.chip {
 .saudeFiltros {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--e-2) var(--e-4);
+  gap: var(--e-2) var(--e-3);
   margin-bottom: var(--e-3);
+}
+.saudeFiltro {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2);
+  font-size: var(--t-apoio);
+  font-weight: 700;
+  color: var(--cs-tinta-2);
+}
+.saudeFiltro select {
+  min-height: var(--alvo-lista);
+  padding: 0 var(--e-3);
+  border: 1px solid var(--cs-linha-forte);
+  border-radius: var(--r-pilula);
+  background: var(--cs-papel);
+  color: var(--cs-tinta);
+  font: inherit;
+  font-weight: 600;
 }
 .saudeCorpo {
   display: flex;

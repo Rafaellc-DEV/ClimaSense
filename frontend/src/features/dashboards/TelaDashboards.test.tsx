@@ -290,12 +290,12 @@ test("o cartão de saúde escolhe o agravo e o período, pede a série certa e g
   render(<App />);
   expect(await screen.findByRole("heading", { name: "Dengue nas últimas semanas" })).toBeInTheDocument();
   const u = userEvent.setup();
-  await u.click(await screen.findByRole("radio", { name: "Leptospirose" }));
+  await u.selectOptions(await screen.findByLabelText("Agravo"), "leptospirose");
   expect(
     await screen.findByRole("heading", { name: "Leptospirose nas últimas semanas" }),
   ).toBeInTheDocument();
   expect(window.location.search).toContain("agravo=leptospirose");
-  await u.click(screen.getByRole("radio", { name: "26 semanas" }));
+  await u.selectOptions(screen.getByLabelText("Período", { selector: "select" }), "26");
   expect(window.location.search).toContain("semanas=26");
   const semanais = pedidos.filter((p) => p.url.includes("/saude/semanal")).map((p) => p.url);
   expect(semanais.some((url) => url.includes("agravo=leptospirose"))).toBe(true);
@@ -308,5 +308,5 @@ test("o endereço com agravo e período abre o cartão já filtrado", async () =
     "/app/dashboards?agravo=chikungunya&semanas=12",
   );
   expect(await screen.findByRole("heading", { name: "Chikungunya nas últimas semanas" })).toBeInTheDocument();
-  expect(await screen.findByRole("radio", { name: "12 semanas" })).toBeChecked();
+  expect(await screen.findByLabelText("Período", { selector: "select" })).toHaveValue("12");
 });

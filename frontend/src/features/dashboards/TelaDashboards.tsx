@@ -617,18 +617,26 @@ export function TelaDashboards() {
           }
         >
           <div className={estilos.saudeFiltros}>
-            <Segmentado
-              rotulo="Agravo"
-              opcoes={AGRAVOS_SERIE.map((a) => ({ valor: a.valor, rotulo: a.rotulo }))}
-              valor={agravoSel}
-              aoMudar={(a) => mudar("agravo", a, "dengue")}
-            />
-            <Segmentado
-              rotulo="Período"
-              opcoes={SEMANAS_SERIE.map((s) => ({ valor: s, rotulo: `${s} semanas` }))}
-              valor={nSemanas}
-              aoMudar={(s) => mudar("semanas", String(s), "8")}
-            />
+            <label className={estilos.saudeFiltro}>
+              <span>Agravo</span>
+              <select value={agravoSel} onChange={(e) => mudar("agravo", e.target.value, "dengue")}>
+                {AGRAVOS_SERIE.map((a) => (
+                  <option key={a.valor} value={a.valor}>
+                    {a.rotulo}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={estilos.saudeFiltro}>
+              <span>Período</span>
+              <select value={nSemanas} onChange={(e) => mudar("semanas", e.target.value, "8")}>
+                {SEMANAS_SERIE.map((s) => (
+                  <option key={s} value={s}>
+                    {s} semanas
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
           <div className={estilos.saudeCorpo}>
             <div className={estilos.saudeGrafico}>
