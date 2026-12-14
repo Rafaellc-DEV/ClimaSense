@@ -1,0 +1,28 @@
+# Segredos e arquivos locais nunca entram na imagem
+**/.env
+**/.env.*
+tmp/
+logs/
+.venv/
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
+**/.ruff_cache/
+**/*.egg-info/
+.git/
+.github/
+docs/
+specs/
+data/
+scripts/
+*.pptx
+*.joblib
+
+# Frontend: dependências e saídas locais
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+
+# Backend: testes não vão para produção
+backend/tests/

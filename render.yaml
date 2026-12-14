@@ -1,0 +1,29 @@
+# Blueprint do Render (ADR 0020): hospedagem provisória e gratuita para a avaliação acadêmica.
+# No Render: New > Blueprint > escolher este repositório. Os valores marcados com sync: false são pedidos na criação
+# e ficam só no cofre do Render, nunca no repositório.
+services:
+  - type: web
+    name: climasense
+    runtime: docker
+    plan: free
+    # Ohio fica perto do Neon (AWS us-east-2): menos espera em cada consulta.
+    region: ohio
+    dockerfilePath: ./infra/Dockerfile
+    dockerContext: .
+    # A raiz entrega o index.html das telas e não consulta o banco: a checagem do Render não gasta a cota do Neon.
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: AMBIENTE
+        value: producao
+      - key: AQUECIMENTO_ATIVO
+        value: "false"
+      - key: MONGO_DB_TERRITORIO
+        value: Recife
+      - key: SESSION_SECRET
+        generateValue: true
+      # Papel da aplicação (climasense_app, ADR 0014), não o dono do banco.
+      - key: DATABASE_URL
+        sync: false
+      - key: MONGO_URI
+        sync: false

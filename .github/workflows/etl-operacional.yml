@@ -8,7 +8,9 @@ name: ETL operacional
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    # De hora em hora (ADR 0020): cada rodada acorda o Neon, e a cada 15 min o banco ficaria ligado quase o mês
+    # inteiro, além da cota do plano gratuito. Minuto 7 para fugir do pico de agendamentos na hora cheia.
+    - cron: "7 * * * *"
   workflow_dispatch:
 
 concurrency:
