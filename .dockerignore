@@ -13,7 +13,9 @@ logs/
 .github/
 docs/
 specs/
-data/
+# data/territorio entra na imagem (malha dos bairros); o resto de data/ fica de fora
+data/*
+!data/territorio/
 scripts/
 *.pptx
 *.joblib

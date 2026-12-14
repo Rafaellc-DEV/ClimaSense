@@ -19,12 +19,15 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     AMBIENTE=producao \
     FRONTEND_DIST=/app/frontend-dist \
+    PYTHONPATH=/app/backend \
     PORT=8000
 WORKDIR /app
 COPY backend/requirements.txt backend/requirements.txt
 RUN pip install -r backend/requirements.txt
+# O pacote roda a partir do código-fonte (PYTHONPATH), não instalado: assim a raiz do repositório na imagem é /app,
+# e a API acha os arquivos oficiais do território em /app/data/territorio (malha dos 94 bairros).
 COPY backend/ backend/
-RUN pip install --no-deps ./backend
+COPY data/territorio/ data/territorio/
 COPY --from=frontend /frontend/dist /app/frontend-dist
 
 RUN useradd --create-home --uid 10001 climasense
