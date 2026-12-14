@@ -41,4 +41,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
       - run: pip install -e .
+      # Uma fonte externa fora do ar (sites do governo costumam cair) não marca a rodada inteira como falha nem gera
+      # e-mail de erro a cada hora: o status de cada fonte fica na tela Fontes e em app.etl_execucoes.
       - run: python -m climasense.etl operacional --permitir-remoto
+        continue-on-error: true
