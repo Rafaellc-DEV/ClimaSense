@@ -8,6 +8,25 @@
   <a href="https://miro.com/app/board/uXjVHtQ-ITo=/"><img src="https://img.shields.io/badge/Miro-0E2433?style=for-the-badge&logo=miro&logoColor=EDB105" alt="Miro"></a>
 </p>
 
+## 🚀 Teste a plataforma
+
+<p align="center">
+  <a href="https://climasense-20pz.onrender.com/entrar"><img src="https://img.shields.io/badge/Acessar_o_ClimaSense-0F4C75?style=for-the-badge&logo=render&logoColor=white" alt="Acessar o ClimaSense"></a>
+</p>
+
+| | |
+| :--- | :--- |
+| 🔗 **Link** | **https://climasense-20pz.onrender.com/entrar** |
+| 📧 **E-mail** | `demo@climasense.dev` |
+| 🔑 **Senha** | `climasense123` |
+
+> [!IMPORTANT]
+> ⏳ **O primeiro acesso pode levar até 1 minuto.** A hospedagem gratuita desliga o servidor depois de 15 minutos sem uso e o liga de novo na primeira visita. Se a tela ficar carregando, aguarde: depois disso, tudo fica rápido.
+
+A conta de demonstração tem o papel de coordenação: vê todas as telas, declara o estágio, registra ações e busca dados novos na tela Fontes.
+
+---
+
 ## 💡 Olá, somos o ClimaSense!
 
 > O ClimaSense é o painel da Vigilância em Saúde do Recife (Vigidesastres) para antecipar o impacto das chuvas por bairro e acompanhar a resposta da equipe. Ele junta, em um só lugar, chuva medida e prevista, maré, histórico de alagamentos e deslizamentos, população vulnerável, unidades de saúde e agravos como dengue e leptospirose. **O sistema sugere; a equipe decide.**
