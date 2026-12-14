@@ -241,6 +241,15 @@ Para desligar, aperte **Ctrl+C** no terminal.
 </details>
 
 <details>
+  <summary>🚀 Deploy</summary>
+  <br/>
+
+Hospedagem provisória e gratuita no Render, com a API entregando as telas no mesmo endereço ([ADR 0020](docs/adr/0020-hospedagem-provisoria-render.md)). Passo a passo, incluindo o ETL no GitHub Actions e a conta de avaliação: [`docs/deploy-render.md`](docs/deploy-render.md).
+
+  <br/>
+</details>
+
+<details>
   <summary>✅ Testes</summary>
   <br/>
 

@@ -21,5 +21,6 @@
 | [0017](0017-ampliacao-escopo-hidrologia-territorio-saude-historico.md) | Ampliação de escopo: hidrologia, território, saúde durante o evento e histórico de eventos | proposta |
 | [0018](0018-tipografia-compacta.md) | Tipografia compacta: texto base de 16 px | aceita |
 | [0019](0019-dado-vencido-some-e-etl-agendado.md) | Dado vencido some da interface; ETL agendado para todas as fontes | aceita |
+| [0020](0020-hospedagem-provisoria-render.md) | Hospedagem provisória e gratuita no Render para a avaliação acadêmica | aceita |
 
-Próximo número livre: **0020**.
+Próximo número livre: **0021**.
