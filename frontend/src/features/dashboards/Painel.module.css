@@ -871,7 +871,13 @@ button.chip {
   color: var(--cs-mare);
 }
 
-/* ---------- dengue nas últimas semanas */
+/* ---------- agravo nas últimas semanas (dengue, chikungunya ou leptospirose) */
+.saudeFiltros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-2) var(--e-4);
+  margin-bottom: var(--e-3);
+}
 .saudeCorpo {
   display: flex;
   flex-direction: column;

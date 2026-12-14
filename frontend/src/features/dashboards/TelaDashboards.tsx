@@ -40,7 +40,7 @@ import { CartaoPainel, GraficoPainel, SeloExp, Vazio } from "./CartaoPainel";
 import {
   COR_ESTAGIO,
   graficoChuvaDistritos,
-  graficoDengue,
+  graficoAgravoSemanal,
   graficoDonut,
   graficoMareChuva,
   graficoPessoas,
@@ -116,6 +116,15 @@ const SEM_GRAFICO = {
  * confiança dos dados ficam em "Detalhes". Filtros no endereço (?territorio=&janela=&foco=) para mandar o link. Sem
  * dado, "Dados insuficientes" e a fonte que falta. A tela não muda estágio: quem declara é a equipe, no Mapa (RN-05).
  */
+/** Agravos com série semanal no Recife (InfoDengue e SINAN): o cartão de saúde escolhe um. */
+const AGRAVOS_SERIE = [
+  { valor: "dengue", rotulo: "Dengue" },
+  { valor: "chikungunya", rotulo: "Chikungunya" },
+  { valor: "leptospirose", rotulo: "Leptospirose" },
+] as const;
+type AgravoSerie = (typeof AGRAVOS_SERIE)[number]["valor"];
+const SEMANAS_SERIE = [8, 12, 26, 52] as const;
+
 export function TelaDashboards() {
   const idTerr = useId();
   const idFoco = useId();
@@ -125,6 +134,10 @@ export function TelaDashboards() {
     ? (params.get("territorio") as string)
     : "recife";
   const janela: Janela = params.get("janela") === "72" ? 72 : 24;
+  const agravoSel: AgravoSerie =
+    AGRAVOS_SERIE.find((a) => a.valor === params.get("agravo"))?.valor ?? "dengue";
+  const nomeAgravo = AGRAVOS_SERIE.find((a) => a.valor === agravoSel)!.rotulo;
+  const nSemanas = SEMANAS_SERIE.find((s) => String(s) === params.get("semanas")) ?? 8;
   const foco: Foco = FOCOS.some((f) => f.valor === params.get("foco"))
     ? (params.get("foco") as Foco)
     : "tudo";
@@ -263,25 +276,28 @@ export function TelaDashboards() {
       SEM_GRAFICO)
     : null;
 
-  // dengue nas últimas semanas
-  const desde = somarDias(diaNoRecife(agora), -90);
+  // agravo escolhido nas últimas semanas (dengue por padrão); margem de 3 semanas para o atraso de notificação
+  const desde = somarDias(diaNoRecife(agora), -(nSemanas * 7 + 21));
   const semanal = useConsultaViva<unknown>(
-    `/saude/semanal${consulta({ agravo: "dengue", desde })}`,
+    `/saude/semanal${consulta({ agravo: agravoSel, desde })}`,
     INTERVALO.saude,
   );
   const semanas = desembrulhar<{ itens?: SemanaCasos[] }>(semanal.data)?.itens;
-  const grafDengue = useMemo(() => tentar(() => graficoDengue(semanas ?? [])), [semanas]);
+  const grafAgravo = useMemo(
+    () => tentar(() => graficoAgravoSemanal(semanas ?? [], nomeAgravo.toLowerCase(), nSemanas)),
+    [semanas, nomeAgravo, nSemanas],
+  );
   const agravos = d.dadosSaude?.agravos ?? [];
   const leituras = agravos.map(leituraAgravo);
-  const dengue = leituras.find((l) => l.agravo === "dengue");
-  const dengueResumo = agravos.find((a) => a.agravo === "dengue");
+  const leituraSel = leituras.find((l) => l.agravo === agravoSel);
+  const resumoSel = agravos.find((a) => a.agravo === agravoSel);
   const ultimaSemana = (() => {
-    const s = dengueResumo?.ultima_semana_com_dado ?? dengueResumo?.ultima_semana;
+    const s = resumoSel?.ultima_semana_com_dado ?? resumoSel?.ultima_semana;
     return s && typeof s === "object" ? `SE ${s.semana}/${s.ano}` : null;
   })();
   // a semana incompleta fica fora da tendência; com a fonte parada (utilizável = falso) não há tendência atual
   const tendencia =
-    dengueResumo?.utilizavel === false ? null : (tendenciaDaSerie(semanas) ?? dengue?.tendencia ?? null);
+    resumoSel?.utilizavel === false ? null : (tendenciaDaSerie(semanas) ?? leituraSel?.tendencia ?? null);
   const respostaSaude =
     tendencia === "sobe"
       ? { texto: "Subindo", tom: "alerta" as const }
@@ -290,7 +306,7 @@ export function TelaDashboards() {
         : tendencia === "estavel"
           ? { texto: "Estável", tom: "info" as const }
           : { texto: "Dados insuficientes", tom: "insuficiente" as const };
-  const outros = leituras.filter((l) => l.agravo !== "dengue" && l.agravo !== "leptospirose");
+  const outros = leituras.filter((l) => l.agravo !== agravoSel && l.agravo !== "leptospirose");
   const nomeTerritorio =
     territorio === "recife"
       ? "Recife"
@@ -580,36 +596,54 @@ export function TelaDashboards() {
 
         <CartaoPainel
           id="db-saude"
-          titulo="Dengue nas últimas semanas"
+          titulo={`${nomeAgravo} nas últimas semanas`}
           resposta={respostaSaude}
           esmaecido={esmaecer.has("saude")}
           carga={d.saude}
           oQue="os agravos de saúde"
           insuficiente={agravos.length ? null : "situação semanal de dengue e chikungunya (InfoDengue)"}
-          tabela={grafDengue?.tabela}
+          tabela={grafAgravo?.tabela}
           alturaMin={220}
           rodape={
             <>
               {ultimaSemana ? `Último dado ${ultimaSemana} · ` : ""}
               <RodapeFonte
-                ids={[...new Set(agravos.map((a) => a.fonte_id))]}
-                padrao="InfoDengue"
+                ids={[...new Set(agravos.filter((a) => a.agravo === agravoSel).map((a) => a.fonte_id))]}
+                padrao={agravoSel === "leptospirose" ? "SINAN" : "InfoDengue"}
                 consultadoEm={d.saude.dataUpdatedAt}
                 fontes={fontesDe(d.saude.data)}
               />
             </>
           }
         >
+          <div className={estilos.saudeFiltros}>
+            <Segmentado
+              rotulo="Agravo"
+              opcoes={AGRAVOS_SERIE.map((a) => ({ valor: a.valor, rotulo: a.rotulo }))}
+              valor={agravoSel}
+              aoMudar={(a) => mudar("agravo", a, "dengue")}
+            />
+            <Segmentado
+              rotulo="Período"
+              opcoes={SEMANAS_SERIE.map((s) => ({ valor: s, rotulo: `${s} semanas` }))}
+              valor={nSemanas}
+              aoMudar={(s) => mudar("semanas", String(s), "8")}
+            />
+          </div>
           <div className={estilos.saudeCorpo}>
             <div className={estilos.saudeGrafico}>
-              {grafDengue ? (
+              {semanal.isPending ? (
+                <Vazio>Carregando a série semanal…</Vazio>
+              ) : grafAgravo ? (
                 <GraficoPainel
-                  opcao={grafDengue.opcao}
-                  rotulo="Casos de dengue por semana"
-                  resumo={grafDengue.resumo}
+                  opcao={grafAgravo.opcao}
+                  rotulo={`Casos de ${nomeAgravo.toLowerCase()} por semana`}
+                  resumo={grafAgravo.resumo}
                 />
               ) : (
-                <Vazio>Sem série semanal para o gráfico. Dados insuficientes.</Vazio>
+                <Vazio>
+                  Sem série semanal de {nomeAgravo.toLowerCase()} para o gráfico. Dados insuficientes.
+                </Vazio>
               )}
             </div>
             <ul className={estilos.saudeChips}>
@@ -622,7 +656,7 @@ export function TelaDashboards() {
                   ) : (
                     <Minus aria-hidden="true" size={16} />
                   )}
-                  Dengue: {tendencia === "sobe" ? "sobe" : tendencia === "cai" ? "cai" : "estável"}
+                  {nomeAgravo}: {tendencia === "sobe" ? "sobe" : tendencia === "cai" ? "cai" : "estável"}
                 </li>
               )}
               {outros.map((o) => {

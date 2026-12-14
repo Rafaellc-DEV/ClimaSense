@@ -242,3 +242,71 @@ test("Pessoas e unidades expostas: sem bairro em Atenção, mostra os 3 bairros 
   expect(nomes.slice(0, 3)).toEqual(["Santo Amaro", "Recife Antigo", "Boa Vista"]);
   expect(cartao).toHaveTextContent(/Referência, não previsão/);
 });
+
+const serieSemanal = (casos: number[]) => ({
+  dados: {
+    itens: casos.map((c, k) => ({
+      ano: 2026,
+      semana: 30 + k,
+      inicio: "2026-08-01",
+      casos: c,
+      casos_estimados: null,
+      ic_inf: null,
+      ic_sup: null,
+      nivel_alerta: null,
+      incompleta: false,
+    })),
+    chuva: [],
+  },
+  meta: { fontes: [] },
+});
+
+const resumoAgravos = {
+  dados: {
+    agravos: [
+      { agravo: "dengue", nome: "Dengue", fonte_id: "infodengue" },
+      { agravo: "chikungunya", nome: "Chikungunya", fonte_id: "infodengue" },
+      { agravo: "leptospirose", nome: "Leptospirose", fonte_id: "sinan-leptospirose" },
+    ].map((a) => ({
+      ...a,
+      ultima_semana: null,
+      casos: null,
+      casos_estimados: null,
+      variacao_4s_pct: null,
+      nivel_alerta: null,
+      incompleta: false,
+    })),
+    janela_leptospirose: null,
+    gerado_em: AGORA,
+  },
+  meta: { fontes: [] },
+};
+
+test("o cartão de saúde escolhe o agravo e o período, pede a série certa e guarda a escolha no endereço", async () => {
+  const pedidos = simularApi(
+    api({ "/saude/resumo": resumoAgravos, "/saude/semanal": serieSemanal([4, 6, 5, 9]) }),
+  );
+  window.history.pushState({}, "", "/app/dashboards");
+  render(<App />);
+  expect(await screen.findByRole("heading", { name: "Dengue nas últimas semanas" })).toBeInTheDocument();
+  const u = userEvent.setup();
+  await u.click(await screen.findByRole("radio", { name: "Leptospirose" }));
+  expect(
+    await screen.findByRole("heading", { name: "Leptospirose nas últimas semanas" }),
+  ).toBeInTheDocument();
+  expect(window.location.search).toContain("agravo=leptospirose");
+  await u.click(screen.getByRole("radio", { name: "26 semanas" }));
+  expect(window.location.search).toContain("semanas=26");
+  const semanais = pedidos.filter((p) => p.url.includes("/saude/semanal")).map((p) => p.url);
+  expect(semanais.some((url) => url.includes("agravo=leptospirose"))).toBe(true);
+  expect(semanais.some((url) => url.includes("agravo=dengue"))).toBe(true);
+});
+
+test("o endereço com agravo e período abre o cartão já filtrado", async () => {
+  await abrir(
+    api({ "/saude/resumo": resumoAgravos, "/saude/semanal": serieSemanal([2, 3]) }),
+    "/app/dashboards?agravo=chikungunya&semanas=12",
+  );
+  expect(await screen.findByRole("heading", { name: "Chikungunya nas últimas semanas" })).toBeInTheDocument();
+  expect(await screen.findByRole("radio", { name: "12 semanas" })).toBeChecked();
+});

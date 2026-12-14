@@ -520,10 +520,12 @@ export function graficoMini(pontos: { t: number; mm: number | null }[]): ECharts
 }
 
 /**
- * Casos de dengue por semana epidemiológica (últimas 8 com dado): linha com pontos. A semana incompleta (atraso de
- * notificação) vai tracejada, esmaecida e com o rótulo "incompleta": não vale como queda (RF-39).
+ * Casos de um agravo (dengue, chikungunya ou leptospirose) por semana epidemiológica, nas últimas `semanas` com dado:
+ * linha com pontos. A semana incompleta (atraso de notificação) vai tracejada, esmaecida e com o rótulo "incompleta":
+ * não vale como queda (RF-39). Com muitas semanas, os números em cima dos pontos saem e o eixo mostra semanas
+ * espaçadas; a tabela continua com todas.
  */
-export function graficoDengue(
+export function graficoAgravoSemanal(
   itens: {
     ano: number;
     semana: number;
@@ -531,12 +533,15 @@ export function graficoDengue(
     incompleta: boolean;
     nivel_alerta: number | null;
   }[],
+  nome = "dengue",
+  semanas = 8,
 ): GraficoPronto | null {
-  const ultimas = itens.slice(-8);
+  const ultimas = itens.slice(-semanas);
+  const poucas = ultimas.length <= 12;
   if (ultimas.filter((i) => i.casos !== null).length < 2) return null;
   const cor = token("--g-3");
   const rotulo = {
-    show: true,
+    show: poucas,
     position: "top" as const,
     fontSize: 12,
     fontWeight: 700,
@@ -568,7 +573,7 @@ export function graficoDengue(
     xAxis: {
       type: "category",
       data: ultimas.map((i) => `S${i.semana}`),
-      axisLabel: { ...eixoTexto(), interval: 0 },
+      axisLabel: { ...eixoTexto(), interval: poucas ? 0 : "auto" },
       axisLine: { lineStyle: { color: token("--g-grade") } },
       axisTick: { show: false },
     },
@@ -578,7 +583,7 @@ export function graficoDengue(
         name: "Casos",
         type: "line",
         symbol: "circle",
-        symbolSize: 9,
+        symbolSize: poucas ? 9 : 5,
         lineStyle: { width: 3, color: cor },
         itemStyle: { color: cor, borderColor: cor, borderWidth: 2 },
         areaStyle: { color: degrade(cor, 0.22, 0.02) },
@@ -600,7 +605,7 @@ export function graficoDengue(
   return {
     opcao,
     tabela: {
-      colunas: ["Semana", "Casos", "Nível InfoDengue", "Semana completa"],
+      colunas: ["Semana", "Casos", "Nível de alerta (InfoDengue)", "Semana completa"],
       linhas: ultimas.map((i) => [
         `SE ${i.semana}/${i.ano}`,
         i.casos,
@@ -608,6 +613,10 @@ export function graficoDengue(
         i.incompleta ? "não" : "sim",
       ]),
     },
-    resumo: `Casos de dengue por semana epidemiológica, de SE ${ultimas[0].semana}/${ultimas[0].ano} a SE ${fim.semana}/${fim.ano}. Semana incompleta: tracejada e esmaecida, não vale como queda.`,
+    resumo: `Casos de ${nome} por semana epidemiológica, de SE ${ultimas[0].semana}/${ultimas[0].ano} a SE ${fim.semana}/${fim.ano}. Semana incompleta: tracejada e esmaecida, não vale como queda.`,
   };
 }
+
+/** Nome antigo, mantido para quem já usa: dengue nas últimas 8 semanas. */
+export const graficoDengue = (itens: Parameters<typeof graficoAgravoSemanal>[0]) =>
+  graficoAgravoSemanal(itens);
