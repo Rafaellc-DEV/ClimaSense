@@ -26,6 +26,7 @@ const Situacao = carregar(() => import("@/features/situacao/TelaSituacao"), "Tel
 const Chuva = carregar(() => import("@/features/chuva/TelaChuva"), "TelaChuva");
 const Simulador = carregar(() => import("@/features/simulador/TelaSimulador"), "TelaSimulador");
 const Acoes = carregar(() => import("@/features/acoes/TelaAcoes"), "TelaAcoes");
+const Relatorio = carregar(() => import("@/features/boletim/TelaRelatorio"), "TelaRelatorio");
 const Saude = carregar(() => import("@/features/saude/TelaSaude"), "TelaSaude");
 const Comunicados = carregar(() => import("@/features/comunicados/ListaComunicados"), "ListaComunicados");
 const Comunicado = carregar(() => import("@/features/comunicados/EditorComunicado"), "EditorComunicado");
@@ -43,7 +44,7 @@ function RedirecionarEquipe() {
 
 /**
  * Telas que saíram do menu levam para a tela nova que ficou com o conteúdo delas, sem 404: Registro do evento virou
- * Ações e o Boletim virou o Relatório executivo, editável, dentro de Ações. A Chuva
+ * Ações e o Boletim virou o Relatório executivo, que tem tela própria desde 14/12/2026. A Chuva
  * segue em /app/chuva, com link a partir do Simulador. Endereço desconhecido dentro de /app volta para o Mapa.
  */
 function antigas(): [string, string][] {
@@ -51,8 +52,8 @@ function antigas(): [string, string][] {
     ["painel", "/app/situacao"],
     ["estagios", "/app"],
     ["registro", "/app/acoes"],
-    ["boletim", "/app/acoes"],
-    ["acoes/relatorio", "/app/acoes"],
+    ["boletim", "/app/relatorio"],
+    ["acoes/relatorio", "/app/relatorio"],
     ["mapa", "/app"],
     ["avaliacoes/*", "/app"],
     ["avaliacoes", "/app"],
@@ -96,6 +97,7 @@ export function App() {
                   <Route path="chuva" element={<Chuva />} />
                   <Route path="simulador" element={<Simulador />} />
                   <Route path="acoes" element={<Acoes />} />
+                  <Route path="relatorio" element={<Relatorio />} />
                   <Route path="saude" element={<Saude />} />
                   {antigas().map(([de, para]) => (
                     <Route key={de} path={de} element={<Navigate to={para} replace />} />

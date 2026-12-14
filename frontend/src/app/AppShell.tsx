@@ -3,6 +3,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import {
   ChartColumn,
   ClipboardList,
+  FileText,
   Database,
   FlaskConical,
   HeartPulse,
@@ -47,6 +48,7 @@ const PRINCIPAIS: ItemMenu[] = [
   { para: "/app/situacao", rotulo: "Situação do evento", icone: <Siren /> },
   { para: "/app/saude", rotulo: "Saúde", icone: <HeartPulse /> },
   { para: "/app/acoes", rotulo: "Ações", icone: <ClipboardList /> },
+  { para: "/app/relatorio", rotulo: "Relatório", icone: <FileText /> },
   { para: "/app/simulador", rotulo: "Simulador", icone: <FlaskConical /> },
 ];
 const RODAPE: ItemMenu[] = [

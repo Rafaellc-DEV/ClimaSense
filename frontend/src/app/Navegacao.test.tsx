@@ -10,8 +10,16 @@ afterEach(() => {
   clienteConsultas.clear();
 });
 
-const MENU = ["Mapa", "Dashboards", "Situação do evento", "Saúde", "Ações", "Simulador"];
-const ENDERECOS = ["/app", "/app/dashboards", "/app/situacao", "/app/saude", "/app/acoes", "/app/simulador"];
+const MENU = ["Mapa", "Dashboards", "Situação do evento", "Saúde", "Ações", "Relatório", "Simulador"];
+const ENDERECOS = [
+  "/app",
+  "/app/dashboards",
+  "/app/situacao",
+  "/app/saude",
+  "/app/acoes",
+  "/app/relatorio",
+  "/app/simulador",
+];
 
 test("o menu tem as telas da equipe, nesta ordem, e Fontes e Administração no rodapé", async () => {
   simularApi({ "/auth/eu": usuarioTeste(["consultar", "editar", "administrar"]) });
@@ -63,8 +71,8 @@ test.each([
   ["/app/series", "Chuva"],
   ["/app/registro", "Ações"],
   ["/app/painel", "Situação do evento"],
-  ["/app/boletim", "Ações"],
-  ["/app/acoes/relatorio", "Ações"],
+  ["/app/boletim", "Relatório"],
+  ["/app/acoes/relatorio", "Relatório"],
   ["/app/chuva", "Chuva"],
   ["/app/qualquer-coisa", "Mapa"],
 ])("o endereço antigo %s leva à tela %s, sem 404", async (de, titulo) => {
@@ -75,7 +83,7 @@ test.each([
   if (de === "/app/series") expect(window.location.search).toBe("?aba=historico");
   if (de === "/app/registro") expect(window.location.pathname).toBe("/app/acoes");
   if (de === "/app/boletim" || de === "/app/acoes/relatorio")
-    expect(window.location.pathname).toBe("/app/acoes");
+    expect(window.location.pathname).toBe("/app/relatorio");
 });
 
 test("o menu recolhe e expande por um botão na borda; a escolha fica guardada", async () => {
@@ -95,4 +103,16 @@ test("o menu recolhe e expande por um botão na borda; a escolha fica guardada",
   await userEvent.click(expandir);
   expect(screen.getByRole("button", { name: "Recolher menu" })).toBeInTheDocument();
   expect(window.localStorage.getItem("climasense.menu-recolhido")).toBe("0");
+});
+
+test("o relatório tem tela própria, com botão no menu, e saiu da tela Ações", async () => {
+  simularApi({ "/auth/eu": usuarioTeste() });
+  window.history.pushState({}, "", "/app/relatorio");
+  render(<App />);
+  expect(await screen.findByRole("heading", { level: 1, name: "Relatório" })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { level: 2, name: "Relatório executivo" })).toBeInTheDocument();
+  const menu = (await screen.findAllByRole("navigation", { name: "Menu principal" }))[0];
+  await userEvent.click(within(menu).getByRole("link", { name: "Ações" }));
+  expect(await screen.findByRole("heading", { level: 1, name: "Ações" })).toBeInTheDocument();
+  expect(screen.queryByRole("heading", { level: 2, name: "Relatório executivo" })).not.toBeInTheDocument();
 });

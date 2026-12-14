@@ -20,10 +20,10 @@ test("rotas antigas redirecionam, sem 404 (RF-20)", async ({ page }) => {
   await entrar(page);
   await page.goto("/app/registro");
   await expect(page).toHaveURL(/\/app\/acoes/);
-  await page.goto("/app/boletim");
-  await expect(page).toHaveURL(/\/app\/acoes$/);
-  await page.goto("/app/acoes/relatorio"); // o relatório executivo fica dentro de Ações
-  await expect(page).toHaveURL(/\/app\/acoes$/);
+  await page.goto("/app/boletim"); // o relatório executivo tem tela própria desde 14/12/2026
+  await expect(page).toHaveURL(/\/app\/relatorio$/);
+  await page.goto("/app/acoes/relatorio");
+  await expect(page).toHaveURL(/\/app\/relatorio$/);
 });
 
 test("ver o mapa: bairros, estágio do COP sem dado e camadas liga/desliga (RF-01, RF-02, RF-07)", async ({
@@ -139,7 +139,7 @@ test("excluir ação: pede confirmação e manda DELETE, escrita interceptada (R
 });
 
 test("gerar relatório executivo: período, ações, saúde e fontes (RF-17)", async ({ page }) => {
-  await entrar(page, "/app/acoes"); // o relatório executivo fica dentro de Ações
+  await entrar(page, "/app/relatorio"); // o relatório executivo tem tela própria
   await expect(page.getByRole("heading", { name: "Relatório executivo", level: 2 }).first()).toBeVisible();
   await expect(page.getByText("Montando o boletim")).toHaveCount(0, { timeout: 30_000 });
   const corpo = page.locator("main");

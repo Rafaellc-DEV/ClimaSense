@@ -20,7 +20,6 @@ import campo from "@/design-system/componentes/Campo.module.css";
 import { EstadoConsulta, invalidarPrefixo } from "@/features/evento/Evento";
 import { diaMes, nomeCurto, quandoAs } from "@/features/evento/textos";
 import { listaDe, type Acao, type SituacaoAcao } from "@/features/evento/tipos";
-import { DocumentoRelatorio } from "@/features/boletim/DocumentoRelatorio";
 import type { ItemPrioridadeTerritorio } from "@/features/mapa/tipos";
 import { SeletorTerritorio } from "./SeletorTerritorio";
 import { agoraNoRecife, isoDeDiaHora } from "./tempo";
@@ -143,7 +142,7 @@ export function TelaAcoes() {
       <div className={estilos.naoImprimir}>
         <CabecalhoTela
           titulo="Ações"
-          proposito="O que a equipe fez na cidade, em cada distrito e em cada bairro, e o relatório para a Secretaria de Saúde."
+          proposito="O que a equipe fez na cidade, em cada distrito e em cada bairro. O relatório para a Secretaria de Saúde fica na tela Relatório."
           atualizadoEm={ultimaAtualizacao(r, prioridade)}
           acoes={
             <div className={estilos.filtros}>
@@ -227,8 +226,6 @@ export function TelaAcoes() {
             </Painel>
           </div>
         </div>
-
-        <DocumentoRelatorio />
       </div>
     </>
   );
