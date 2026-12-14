@@ -12,9 +12,10 @@ Nenhum segredo vai para o repositório. Os valores abaixo saem do seu `.env` e s
 
 1. Entre em https://render.com com a conta do GitHub.
 2. **New > Blueprint** e escolha o repositório `ClimaSense`. O Render lê o `render.yaml`.
-3. Ele pede dois valores. Copie do `.env`:
+3. Ele pede três valores. Copie do `.env`:
    - `DATABASE_URL`: a URL do papel da aplicação (`climasense_app`), não a do dono do banco;
-   - `MONGO_URI`.
+   - `MONGO_URI`;
+   - `DATABASE_URL_MIGRACOES`: a URL do dono, usada só pelo botão "Buscar dados mais recentes" para gravar os dados.
 4. Clique em **Apply**. O primeiro build leva de 5 a 10 minutos.
 5. O endereço fica em `https://climasense-xxxx.onrender.com`. Abra e confira a tela de entrada.
 

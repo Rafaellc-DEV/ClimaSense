@@ -27,3 +27,7 @@ services:
         sync: false
       - key: MONGO_URI
         sync: false
+      # Dono do banco: só o ETL disparado pelo botão "Buscar dados mais recentes" (tela Fontes) usa, para gravar em
+      # silver e gold. As rotas da API continuam com o papel da aplicação.
+      - key: DATABASE_URL_MIGRACOES
+        sync: false

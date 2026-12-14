@@ -20,7 +20,9 @@ ETL agendado a cada 15 minutos.
 ## Decisão
 
 1. **Render, plano gratuito, serviço web em contêiner** (`render.yaml`, `infra/Dockerfile`), região Ohio, perto do
-   Neon (AWS `us-east-2`). Configuração só por variáveis de ambiente; segredos só no cofre do Render.
+   Neon (AWS `us-east-2`). Configuração só por variáveis de ambiente; segredos só no cofre do Render. A URL do dono
+   (`DATABASE_URL_MIGRACOES`) também fica lá, porque o ETL disparado pela tela Fontes grava em silver e gold; as rotas
+   da API seguem com o papel da aplicação.
 2. **A API entrega as telas** quando `FRONTEND_DIST` está definida (`climasense/api/frontend.py`): telas e API no
    mesmo endereço, o cookie de sessão continua no mesmo site e não há CORS. Rotas sob `/api` nunca recebem o
    `index.html`, e nenhum arquivo fora da pasta do build é entregue.
