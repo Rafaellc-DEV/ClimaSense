@@ -8,7 +8,7 @@
   <a href="https://miro.com/app/board/uXjVHtQ-ITo=/"><img src="https://img.shields.io/badge/Miro-0E2433?style=for-the-badge&logo=miro&logoColor=EDB105" alt="Miro"></a>
 </p>
 
-## 🚀 Teste a plataforma
+## Teste a plataforma
 
 <p align="center">
   <a href="https://climasense-20pz.onrender.com/entrar"><img src="https://img.shields.io/badge/Acessar_o_ClimaSense-0F4C75?style=for-the-badge&logo=render&logoColor=white" alt="Acessar o ClimaSense"></a>
@@ -16,9 +16,9 @@
 
 | | |
 | :--- | :--- |
-| 🔗 **Link** | **https://climasense-20pz.onrender.com/entrar** |
-| 📧 **E-mail** | `demo@climasense.dev` |
-| 🔑 **Senha** | `climasense123` |
+| **Link** | **https://climasense-20pz.onrender.com/entrar** |
+| **E-mail** | `demo@climasense.dev` |
+| **Senha** | `climasense123` |
 
 > [!IMPORTANT]
 > ⏳ **O primeiro acesso pode levar até 1 minuto.** A hospedagem gratuita desliga o servidor depois de 15 minutos sem uso e o liga de novo na primeira visita. Se a tela ficar carregando, aguarde: depois disso, tudo fica rápido.
@@ -27,27 +27,27 @@ A conta de demonstração tem o papel de coordenação: vê todas as telas, decl
 
 ---
 
-## 📦 Entrega
+## Entrega
 
 Tudo o que foi desenvolvido, em um só lugar:
 
 | Material | Onde |
 | :--- | :--- |
-| 🌐 **Google Sites** (documentação e resultados do projeto) | https://sites.google.com/cesar.school/grupo3-p5 |
-| 🚀 **Plataforma publicada** (deploy no Render) | https://climasense-20pz.onrender.com/entrar |
-| 💻 **Repositório de código** (público) | https://github.com/Rafaellc-DEV/ClimaSense |
-| 📁 **Google Drive** (entregas, slides e materiais de pesquisa) | [Pasta do Grupo 3](https://drive.google.com/drive/folders/1DKBOcJzxmYdgEpXayVWcWk3K1q0r6Yw4) |
-| 📄 **Requisitos (PRD)** | [`docs/PRD.md`](docs/PRD.md) |
-| 🏗️ **Arquitetura e decisões** | [`docs/arquitetura.md`](docs/arquitetura.md) e [`docs/adr/`](docs/adr/) |
-| 🔌 **Fontes de dados e ETL** | [`docs/apis-e-etl.md`](docs/apis-e-etl.md), [`docs/operacao-etl.md`](docs/operacao-etl.md) e [`docs/dicionario-dados/`](docs/dicionario-dados/) |
-| ☁️ **Deploy e operação** | [`docs/deploy-render.md`](docs/deploy-render.md) |
-| ⚙️ **Instalação, configuração e uso local** | seção [🛠️ Para desenvolver](#️-para-desenvolver), no fim desta página |
+| **Google Sites** (documentação e resultados do projeto) | https://sites.google.com/cesar.school/grupo3-p5 |
+| **Plataforma publicada** (deploy no Render) | https://climasense-20pz.onrender.com/entrar |
+| **Repositório de código** (público) | https://github.com/Rafaellc-DEV/ClimaSense |
+| **Google Drive** (entregas, slides e materiais de pesquisa) | [Pasta do Grupo 3](https://drive.google.com/drive/folders/1DKBOcJzxmYdgEpXayVWcWk3K1q0r6Yw4) |
+| **Requisitos (PRD)** | [`docs/PRD.md`](docs/PRD.md) |
+| **Arquitetura e decisões** | [`docs/arquitetura.md`](docs/arquitetura.md) e [`docs/adr/`](docs/adr/) |
+| **Fontes de dados e ETL** | [`docs/apis-e-etl.md`](docs/apis-e-etl.md), [`docs/operacao-etl.md`](docs/operacao-etl.md) e [`docs/dicionario-dados/`](docs/dicionario-dados/) |
+| **Deploy e operação** | [`docs/deploy-render.md`](docs/deploy-render.md) |
+| **Instalação, configuração e uso local** | seção [Para desenvolver](#para-desenvolver), no fim desta página |
 
 **Como usar:** entre com a conta de demonstração acima. O menu à esquerda leva a cada tela: Mapa, Dashboards, Situação do evento, Saúde, Ações, Relatório, Simulador e Fontes. Os dados se atualizam sozinhos de hora em hora, a partir de fontes públicas.
 
 ---
 
-## 💡 Olá, somos o ClimaSense!
+## Olá, somos o ClimaSense!
 
 > O ClimaSense é o painel da Vigilância em Saúde do Recife (Vigidesastres) para antecipar o impacto das chuvas por bairro e acompanhar a resposta da equipe. Ele junta, em um só lugar, chuva medida e prevista, maré, histórico de alagamentos e deslizamentos, população vulnerável, unidades de saúde e agravos como dengue e leptospirose. **O sistema sugere; a equipe decide.**
 
@@ -59,14 +59,14 @@ Projeto do Grupo 3 (AVD 2026.2, CESAR School) para um cliente real, a Secretaria
 
 ---
 
-## 🧭 Acompanhar, antecipar e responder
+## Acompanhar, antecipar e responder
 
 <p align="center">
   <img src="docs/site/inicio/pilares-inicio.png" alt="Acompanhar: mapa, situação e saúde. Antecipar: simulador e previsão. Responder: ações e relatório">
 </p>
 
 <details>
-  <summary>🧩 Princípios do sistema</summary>
+  <summary>Princípios do sistema</summary>
   <br/>
 
 | Princípio | Na prática |
@@ -82,12 +82,12 @@ Projeto do Grupo 3 (AVD 2026.2, CESAR School) para um cliente real, a Secretaria
 
 ---
 
-## 🖥️ Telas do sistema
+## Telas do sistema
 
 Da entrada da equipe até a última funcionalidade, com dados reais das fontes públicas. Clique em cada etapa para ver as telas.
 
 <details>
-  <summary>🔐 Acesso e acompanhamento: entrada, mapa, dashboards, situação e saúde</summary>
+  <summary>Acesso e acompanhamento: entrada, mapa, dashboards, situação e saúde</summary>
   <br/>
 
 <img src="docs/site/telas/01-entrar.png" alt="Entrada da equipe" width="100%">
@@ -108,7 +108,7 @@ Da entrada da equipe até a última funcionalidade, com dados reais das fontes p
 </details>
 
 <details>
-  <summary>📝 Resposta: ações da equipe e relatório executivo</summary>
+  <summary>Resposta: ações da equipe e relatório executivo</summary>
   <br/>
 
 <img src="docs/site/telas/08-acoes.png" alt="Ações da equipe" width="100%">
@@ -119,7 +119,7 @@ Da entrada da equipe até a última funcionalidade, com dados reais das fontes p
 </details>
 
 <details>
-  <summary>🌧️ Antecipação: simulador e chuva prevista</summary>
+  <summary>Antecipação: simulador e chuva prevista</summary>
   <br/>
 
 <img src="docs/site/telas/10-simulador-hipotetico.png" alt="Simulador: cenário hipotético" width="100%">
@@ -134,7 +134,7 @@ Da entrada da equipe até a última funcionalidade, com dados reais das fontes p
 </details>
 
 <details>
-  <summary>📡 Fontes de dados e versão para celular</summary>
+  <summary>Fontes de dados e versão para celular</summary>
   <br/>
 
 <img src="docs/site/telas/14-fontes.png" alt="Fontes de dados" width="100%">
@@ -146,7 +146,7 @@ Da entrada da equipe até a última funcionalidade, com dados reais das fontes p
 
 ---
 
-## 👥 Equipe
+## Equipe
 
 | Integrante | Função |
 | :--- | :--- |
@@ -158,12 +158,12 @@ Da entrada da equipe até a última funcionalidade, com dados reais das fontes p
 
 ---
 
-## 🛠️ Para desenvolver
+## Para desenvolver
 
 Guia técnico para rodar, testar e entender o projeto.
 
 <details>
-  <summary>🗂️ Como o projeto é organizado</summary>
+  <summary>Como o projeto é organizado</summary>
   <br/>
 
 O projeto segue **Spec-Driven Development**: especificação → design → tarefas → execução.
@@ -191,7 +191,7 @@ ClimaSense/
 </details>
 
 <details>
-  <summary>📋 Pré-requisitos</summary>
+  <summary>Pré-requisitos</summary>
   <br/>
 
 - Python **3.12** ou mais novo
@@ -202,7 +202,7 @@ ClimaSense/
 </details>
 
 <details>
-  <summary>⚙️ Primeira configuração</summary>
+  <summary>Primeira configuração</summary>
   <br/>
 
 O ambiente virtual **`.venv`** fica dentro da pasta `ClimaSense` e é criado no seu computador (ele não vai para o Git). Um único script cria a `.venv`, instala todas as bibliotecas Python e do frontend e prepara o `.env`.
@@ -223,7 +223,7 @@ As bibliotecas estão fixadas em [`backend/requirements.txt`](backend/requiremen
 </details>
 
 <details>
-  <summary>🗄️ Banco de dados e primeiro acesso</summary>
+  <summary>Banco de dados e primeiro acesso</summary>
   <br/>
 
 No `.env`, além de `MONGO_URI` e `DATABASE_URL`, preencha `ADMIN_EMAIL` e `ADMIN_SENHA_INICIAL` (pelo menos 10 caracteres; uma frase curta funciona bem). Se o `SESSION_SECRET` estiver vazio, o `setup.ps1` gera um, ou gere com `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
@@ -243,7 +243,7 @@ No primeiro acesso, o ClimaSense pede a troca da senha. As demais contas da equi
 </details>
 
 <details>
-  <summary>📥 Carregar os dados reais</summary>
+  <summary>Carregar os dados reais</summary>
   <br/>
 
 Com o `.env` preenchido, dentro de `backend` (cada comando busca a fonte real pela internet):
@@ -263,7 +263,7 @@ O catálogo de conectores implementados e planejados está em [`docs/apis-e-etl.
 </details>
 
 <details>
-  <summary>▶️ Rodar em desenvolvimento</summary>
+  <summary>Rodar em desenvolvimento</summary>
   <br/>
 
 ```powershell
@@ -280,7 +280,7 @@ Para desligar, aperte **Ctrl+C** no terminal.
 </details>
 
 <details>
-  <summary>🚀 Deploy</summary>
+  <summary>Deploy</summary>
   <br/>
 
 Hospedagem provisória e gratuita no Render, com a API entregando as telas no mesmo endereço ([ADR 0020](docs/adr/0020-hospedagem-provisoria-render.md)). Passo a passo, incluindo o ETL no GitHub Actions e a conta de avaliação: [`docs/deploy-render.md`](docs/deploy-render.md).
@@ -289,7 +289,7 @@ Hospedagem provisória e gratuita no Render, com a API entregando as telas no me
 </details>
 
 <details>
-  <summary>✅ Testes</summary>
+  <summary>Testes</summary>
   <br/>
 
 ```powershell
@@ -311,7 +311,7 @@ Não aponte `DATABASE_URL_TESTE` para bancos compartilhados ou com dados a prese
 </details>
 
 <details>
-  <summary>🤖 Estudo de ML: risco de alagamento</summary>
+  <summary>Estudo de ML: risco de alagamento</summary>
   <br/>
 
 **Atualização meteorológica:** diagnóstico, correções do ETL, validação isolada e plano de implantação
@@ -356,7 +356,7 @@ arquivos locais preservados e validações executadas.
 </details>
 
 <details>
-  <summary>📌 Situação atual</summary>
+  <summary>Situação atual</summary>
   <br/>
 
 | Marco | Situação |
@@ -373,7 +373,7 @@ arquivos locais preservados e validações executadas.
 </details>
 
 <details>
-  <summary>🧬 Origem do código</summary>
+  <summary>Origem do código</summary>
   <br/>
 
 O ClimaSense une o que já existia nos projetos da disciplina, **sem alterar as pastas originais** e usando **somente dados reais**: o ETL (`Projeto-ETL_AVD`), a visualização territorial com MongoDB Atlas (`Desktop/AVD`, Aula 07) e os métodos estatísticos das Atividades 3 e 4. A tabela completa de origem está no [`design.md` §4.1](specs/design.md).
