@@ -40,7 +40,6 @@ Tudo o que foi desenvolvido, em um só lugar:
 | **Requisitos (PRD)** | [`docs/PRD.md`](docs/PRD.md) |
 | **Arquitetura e decisões** | [`docs/arquitetura.md`](docs/arquitetura.md) e [`docs/adr/`](docs/adr/) |
 | **Fontes de dados e ETL** | [`docs/apis-e-etl.md`](docs/apis-e-etl.md), [`docs/operacao-etl.md`](docs/operacao-etl.md) e [`docs/dicionario-dados/`](docs/dicionario-dados/) |
-| **Deploy e operação** | [`docs/deploy-render.md`](docs/deploy-render.md) |
 | **Instalação, configuração e uso local** | seção [Para desenvolver](#para-desenvolver), no fim desta página |
 
 **Como usar:** entre com a conta de demonstração acima. O menu à esquerda leva a cada tela: Mapa, Dashboards, Situação do evento, Saúde, Ações, Relatório, Simulador e Fontes. Os dados se atualizam sozinhos de hora em hora, a partir de fontes públicas.
@@ -283,7 +282,7 @@ Para desligar, aperte **Ctrl+C** no terminal.
   <summary>Deploy</summary>
   <br/>
 
-Hospedagem provisória e gratuita no Render, com a API entregando as telas no mesmo endereço ([ADR 0020](docs/adr/0020-hospedagem-provisoria-render.md)). Passo a passo, incluindo o ETL no GitHub Actions e a conta de avaliação: [`docs/deploy-render.md`](docs/deploy-render.md).
+Hospedagem provisória e gratuita no Render, com a API entregando as telas no mesmo endereço ([ADR 0020](docs/adr/0020-hospedagem-provisoria-render.md)). A configuração do serviço está em `render.yaml` e a atualização dos dados em `.github/workflows/etl-operacional.yml`.
 
   <br/>
 </details>
