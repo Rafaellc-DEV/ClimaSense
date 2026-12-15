@@ -27,6 +27,26 @@ A conta de demonstração tem o papel de coordenação: vê todas as telas, decl
 
 ---
 
+## 📦 Entrega
+
+Tudo o que foi desenvolvido, em um só lugar:
+
+| Material | Onde |
+| :--- | :--- |
+| 🌐 **Google Sites** (documentação e resultados do projeto) | https://sites.google.com/cesar.school/grupo3-p5 |
+| 🚀 **Plataforma publicada** (deploy no Render) | https://climasense-20pz.onrender.com/entrar |
+| 💻 **Repositório de código** (público) | https://github.com/Rafaellc-DEV/ClimaSense |
+| 📁 **Google Drive** (entregas, slides e materiais de pesquisa) | [Pasta do Grupo 3](https://drive.google.com/drive/folders/1DKBOcJzxmYdgEpXayVWcWk3K1q0r6Yw4) |
+| 📄 **Requisitos (PRD)** | [`docs/PRD.md`](docs/PRD.md) |
+| 🏗️ **Arquitetura e decisões** | [`docs/arquitetura.md`](docs/arquitetura.md) e [`docs/adr/`](docs/adr/) |
+| 🔌 **Fontes de dados e ETL** | [`docs/apis-e-etl.md`](docs/apis-e-etl.md), [`docs/operacao-etl.md`](docs/operacao-etl.md) e [`docs/dicionario-dados/`](docs/dicionario-dados/) |
+| ☁️ **Deploy e operação** | [`docs/deploy-render.md`](docs/deploy-render.md) |
+| ⚙️ **Instalação, configuração e uso local** | seção [🛠️ Para desenvolver](#️-para-desenvolver), no fim desta página |
+
+**Como usar:** entre com a conta de demonstração acima. O menu à esquerda leva a cada tela: Mapa, Dashboards, Situação do evento, Saúde, Ações, Relatório, Simulador e Fontes. Os dados se atualizam sozinhos de hora em hora, a partir de fontes públicas.
+
+---
+
 ## 💡 Olá, somos o ClimaSense!
 
 > O ClimaSense é o painel da Vigilância em Saúde do Recife (Vigidesastres) para antecipar o impacto das chuvas por bairro e acompanhar a resposta da equipe. Ele junta, em um só lugar, chuva medida e prevista, maré, histórico de alagamentos e deslizamentos, população vulnerável, unidades de saúde e agravos como dengue e leptospirose. **O sistema sugere; a equipe decide.**
